@@ -24,6 +24,20 @@ interface LangConfig {
     linkLabels: string[]
     legal: string
   }
+  /** /track/<token> — order tracking for a client (CRM-backed orders). */
+  tracking: {
+    title: string
+    numberLabel: string
+    statusLabel: string
+    /** Status line before the payment is in (no step reached yet). */
+    awaitingPayment: string
+    cancelled: string
+    noteLabel: string
+    steps: Record<"PAYMENT_RECEIVED" | "PURCHASED" | "RECEIVED" | "IN_DELIVERY" | "DELIVERED", string>
+    questions: string
+    whatsapp: string
+    unavailable: string
+  }
 }
 
 export const translations: Record<Lang, LangConfig> = {
@@ -131,6 +145,24 @@ export const translations: Record<Lang, LangConfig> = {
       tagline: "Event tickets, MercadoLibre, local stores — handled.",
       linkLabels: ["How it works", "Services", "FAQ", "About", "Privacy Policy"],
       legal: "© 2026 Concierge. All rights reserved.",
+    },
+    tracking: {
+      title: "Order tracking",
+      numberLabel: "Tracking number",
+      statusLabel: "Current status",
+      awaitingPayment: "Awaiting payment",
+      cancelled: "Order cancelled",
+      noteLabel: "Note from your concierge",
+      steps: {
+        PAYMENT_RECEIVED: "Payment received",
+        PURCHASED: "Purchased",
+        RECEIVED: "Received by us",
+        IN_DELIVERY: "On its way",
+        DELIVERED: "Delivered",
+      },
+      questions: "Questions about your order?",
+      whatsapp: "Message us on WhatsApp",
+      unavailable: "We couldn't load your order right now. Please try again in a few minutes, or message us on WhatsApp.",
     },
   },
 
@@ -245,6 +277,24 @@ export const translations: Record<Lang, LangConfig> = {
       ],
       legal: "© 2026 Concierge. Todos los derechos reservados.",
     },
+    tracking: {
+      title: "Seguimiento del pedido",
+      numberLabel: "Número de seguimiento",
+      statusLabel: "Estado actual",
+      awaitingPayment: "Esperando el pago",
+      cancelled: "Pedido cancelado",
+      noteLabel: "Nota de tu concierge",
+      steps: {
+        PAYMENT_RECEIVED: "Pago recibido",
+        PURCHASED: "Comprado",
+        RECEIVED: "Recibido por nosotros",
+        IN_DELIVERY: "En camino",
+        DELIVERED: "Entregado",
+      },
+      questions: "¿Dudas sobre tu pedido?",
+      whatsapp: "Escribinos por WhatsApp",
+      unavailable: "No pudimos cargar tu pedido en este momento. Probá de nuevo en unos minutos o escribinos por WhatsApp.",
+    },
   },
 
   pt: {
@@ -351,6 +401,24 @@ export const translations: Record<Lang, LangConfig> = {
       tagline: "Ingressos, MercadoLibre, lojas locais — resolvido.",
       linkLabels: ["Como funciona", "Serviços", "FAQ", "Quem somos", "Política de privacidade"],
       legal: "© 2026 Concierge. Todos os direitos reservados.",
+    },
+    tracking: {
+      title: "Acompanhamento do pedido",
+      numberLabel: "Número de acompanhamento",
+      statusLabel: "Status atual",
+      awaitingPayment: "Aguardando pagamento",
+      cancelled: "Pedido cancelado",
+      noteLabel: "Nota do seu concierge",
+      steps: {
+        PAYMENT_RECEIVED: "Pagamento recebido",
+        PURCHASED: "Comprado",
+        RECEIVED: "Recebido por nós",
+        IN_DELIVERY: "A caminho",
+        DELIVERED: "Entregue",
+      },
+      questions: "Dúvidas sobre o seu pedido?",
+      whatsapp: "Fale com a gente no WhatsApp",
+      unavailable: "Não conseguimos carregar o seu pedido agora. Tente de novo em alguns minutos ou fale com a gente no WhatsApp.",
     },
   },
 }
