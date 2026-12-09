@@ -11,22 +11,27 @@ const step = (key, reached_at) => ({ key, reached: reached_at !== null, reached_
 const FIXTURES = {
   // FOOD order on its way, Spanish traveler, with a note.
   '11111111-1111-4111-8111-111111111111': {
-    status: 'IN_DELIVERY', type: 'FOOD', summary: 'Alfajores Havanna x12', language: 'es',
+    status: 'IN_DELIVERY', type: 'FOOD', language: 'es',
+    items: [{ name: 'Alfajores Havanna', quantity: 12 }, { name: 'Dulce de leche', quantity: 2 }],
+    delivery_address: 'Av. Scalabrini Ortiz 1355 4I, Palermo',
     public_note: 'Llega el martes por la tarde.', current: 'IN_DELIVERY', cancelled: false,
     steps: [
       step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
       step('PURCHASED', '2026-12-02T15:00:00Z'),
+      step('PURCHASE_CONFIRMED', '2026-12-02T15:00:00Z'),
       step('IN_DELIVERY', '2026-12-03T15:00:00Z'),
       step('DELIVERED', null),
     ],
   },
   // ECOMMERCE order bought, RECEIVED still ahead; Portuguese traveler, no note.
   '22222222-2222-4222-8222-222222222222': {
-    status: 'PURCHASED', type: 'ECOMMERCE', summary: 'Zapatillas', language: 'pt-BR',
-    public_note: null, current: 'PURCHASED', cancelled: false,
+    status: 'PURCHASED', type: 'ECOMMERCE', language: 'pt-BR',
+    items: [{ name: 'Zapatillas Topper', quantity: null }], delivery_address: null,
+    public_note: null, current: 'PURCHASE_CONFIRMED', cancelled: false,
     steps: [
       step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
       step('PURCHASED', '2026-12-02T15:00:00Z'),
+      step('PURCHASE_CONFIRMED', '2026-12-02T15:00:00Z'),
       step('RECEIVED', null),
       step('IN_DELIVERY', null),
       step('DELIVERED', null),
@@ -34,12 +39,25 @@ const FIXTURES = {
   },
   // Cancelled after purchase; no language on the order.
   '33333333-3333-4333-8333-333333333333': {
-    status: 'CANCELLED', type: 'OTHER', summary: 'Entradas', language: null,
-    public_note: null, current: 'PURCHASED', cancelled: true,
+    status: 'CANCELLED', type: 'OTHER', language: null, items: [], delivery_address: null,
+    public_note: null, current: 'PURCHASE_CONFIRMED', cancelled: true,
     steps: [
       step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
       step('PURCHASED', '2026-12-02T15:00:00Z'),
+      step('PURCHASE_CONFIRMED', '2026-12-02T15:00:00Z'),
       step('IN_DELIVERY', null),
+      step('DELIVERED', null),
+    ],
+  },
+  // Shapes the page must survive: an older CRM (summary, no items/address) and a step key this
+  // landing build doesn't know yet.
+  '44444444-4444-4444-8444-444444444444': {
+    status: 'PURCHASED', type: 'OTHER', summary: 'Resumen en español', language: 'en',
+    public_note: null, current: 'PURCHASED', cancelled: false,
+    steps: [
+      step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
+      step('PURCHASED', '2026-12-02T15:00:00Z'),
+      step('SOME_FUTURE_STEP', null),
       step('DELIVERED', null),
     ],
   },
