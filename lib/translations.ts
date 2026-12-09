@@ -35,6 +35,8 @@ interface LangConfig {
     noteLabel: string
     itemsLabel: string
     addressLabel: string
+    /** aria-label of the ES/EN/PT switcher. */
+    languageLabel: string
     steps: Record<
       "PAYMENT_RECEIVED" | "PURCHASED" | "PURCHASE_CONFIRMED" | "RECEIVED" | "IN_DELIVERY" | "DELIVERED",
       string
@@ -160,6 +162,7 @@ export const translations: Record<Lang, LangConfig> = {
       noteLabel: "Note from your concierge",
       itemsLabel: "Your order",
       addressLabel: "Delivery address",
+      languageLabel: "Language",
       steps: {
         PAYMENT_RECEIVED: "Payment received",
         PURCHASED: "Purchased",
@@ -294,6 +297,7 @@ export const translations: Record<Lang, LangConfig> = {
       noteLabel: "Nota de tu concierge",
       itemsLabel: "Tu pedido",
       addressLabel: "Dirección de entrega",
+      languageLabel: "Idioma",
       steps: {
         PAYMENT_RECEIVED: "Pago recibido",
         PURCHASED: "Comprado",
@@ -422,6 +426,7 @@ export const translations: Record<Lang, LangConfig> = {
       noteLabel: "Nota do seu concierge",
       itemsLabel: "Seu pedido",
       addressLabel: "Endereço de entrega",
+      languageLabel: "Idioma",
       steps: {
         PAYMENT_RECEIVED: "Pagamento recebido",
         PURCHASED: "Comprado",

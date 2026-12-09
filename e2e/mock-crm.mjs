@@ -12,7 +12,7 @@ const FIXTURES = {
   // FOOD order on its way, Spanish traveler, with a note.
   '11111111-1111-4111-8111-111111111111': {
     status: 'IN_DELIVERY', type: 'FOOD', language: 'es',
-    items: [{ name: 'Alfajores Havanna', quantity: 12 }, { name: 'Dulce de leche', quantity: 2 }],
+    items: [{ name: 'Alfajores Havanna', variant: 'Mixtos, caja x12', quantity: 12 }, { name: 'Dulce de leche', variant: null, quantity: 2 }],
     delivery_address: 'Av. Scalabrini Ortiz 1355 4I, Palermo',
     public_note: 'Llega el martes por la tarde.', current: 'IN_DELIVERY', cancelled: false,
     steps: [

@@ -50,6 +50,8 @@ export type TrackingStep = {
 export type TrackingItem = {
   /** As written on the order (usually the store's product title). */
   name: string
+  /** Color, size… as written on the order. null/missing when not recorded (or an older CRM). */
+  variant?: string | null
   /** null when the order doesn't record one. */
   quantity: number | null
 }

@@ -43,7 +43,7 @@ export default async function TrackingPage({
   const result = await fetchTracking(id)
   if (result.kind === "not_found") notFound()
   if (result.kind === "unavailable") {
-    return <TrackingUnavailable lang={resolveTrackingLang(langParam, null)} />
+    return <TrackingUnavailable id={id} lang={resolveTrackingLang(langParam, null)} />
   }
   return <CRMTrackingView tracking={result.tracking} lang={resolveTrackingLang(langParam, result.tracking.language)} />
 }
@@ -63,6 +63,51 @@ function Brand() {
     <Link href="/" className="text-sm font-semibold tracking-wide text-primary">
       CONCIERGE
     </Link>
+  )
+}
+
+const LANGS: { lang: Lang; label: string }[] = [
+  { lang: "es", label: "ES" },
+  { lang: "en", label: "EN" },
+  { lang: "pt", label: "PT" },
+]
+
+// Same link, another language: ?lang= wins over the order's language (resolveTrackingLang).
+function LangSwitcher({ id, lang }: { id: string; lang: Lang }) {
+  return (
+    <nav aria-label={translations[lang].tracking.languageLabel} data-testid="tracking-lang" className="flex gap-1 text-xs">
+      {LANGS.map((l) => {
+        const active = l.lang === lang
+        return (
+          <Link
+            key={l.lang}
+            href={`/track/${encodeURIComponent(id)}?lang=${l.lang}`}
+            hrefLang={l.lang}
+            aria-current={active ? "true" : undefined}
+            replace
+            scroll={false}
+            className={[
+              "rounded-full border px-2.5 py-1 font-semibold",
+              active ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground",
+            ].join(" ")}
+          >
+            {l.label}
+          </Link>
+        )
+      })}
+    </nav>
+  )
+}
+
+function TrackingHeader({ id, lang }: { id: string; lang: Lang }) {
+  return (
+    <header className="space-y-2">
+      <div className="flex items-center justify-between gap-4">
+        <Brand />
+        <LangSwitcher id={id} lang={lang} />
+      </div>
+      <h1 className="text-3xl font-bold text-foreground font-display">{translations[lang].tracking.title}</h1>
+    </header>
   )
 }
 
@@ -92,14 +137,7 @@ function CRMTrackingView({ tracking, lang }: { tracking: CRMTracking; lang: Lang
 
   return (
     <Shell lang={lang}>
-      <header className="space-y-2">
-        <Brand />
-        <h1 className="text-3xl font-bold text-foreground font-display">{t.title}</h1>
-        <p className="text-sm text-muted-foreground">{t.numberLabel}</p>
-        <p data-testid="tracking-number" className="break-all font-mono text-sm text-foreground">
-          {tracking.token}
-        </p>
-      </header>
+      <TrackingHeader id={tracking.token} lang={lang} />
 
       {(items.length > 0 || address) && (
         <section data-testid="tracking-order" className="space-y-4">
@@ -109,7 +147,14 @@ function CRMTrackingView({ tracking, lang }: { tracking: CRMTracking; lang: Lang
               <ul className="mt-2 space-y-1">
                 {items.map((item, i) => (
                   <li key={i} data-testid="tracking-item" className="flex gap-3 text-base text-foreground">
-                    <span className="min-w-0 flex-1 break-words">{item.name}</span>
+                    <span className="min-w-0 flex-1 break-words">
+                      {item.name}
+                      {item.variant?.trim() && (
+                        <span data-testid="tracking-item-variant" className="block text-sm text-muted-foreground">
+                          {item.variant.trim()}
+                        </span>
+                      )}
+                    </span>
                     {item.quantity != null && (
                       <span data-testid="tracking-item-quantity" className="shrink-0 text-muted-foreground">
                         × {item.quantity}
@@ -196,18 +241,23 @@ function CRMTrackingView({ tracking, lang }: { tracking: CRMTracking; lang: Lang
       )}
 
       <WhatsAppFooter lang={lang} />
+
+      {/* Reference for support, not something the client needs up front. */}
+      <footer className="border-t border-border pt-4">
+        <p className="text-xs text-muted-foreground">{t.numberLabel}</p>
+        <p data-testid="tracking-number" className="break-all font-mono text-xs text-muted-foreground">
+          {tracking.token}
+        </p>
+      </footer>
     </Shell>
   )
 }
 
-function TrackingUnavailable({ lang }: { lang: Lang }) {
+function TrackingUnavailable({ id, lang }: { id: string; lang: Lang }) {
   const t = translations[lang]
   return (
     <Shell lang={lang}>
-      <header className="space-y-2">
-        <Brand />
-        <h1 className="text-3xl font-bold text-foreground font-display">{t.tracking.title}</h1>
-      </header>
+      <TrackingHeader id={id} lang={lang} />
       <section data-testid="tracking-unavailable" className="rounded-[var(--radius)] border border-border bg-card p-6">
         <p className="text-sm text-foreground">{t.tracking.unavailable}</p>
         <a
