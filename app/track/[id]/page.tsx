@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import {
@@ -50,8 +51,13 @@ export default async function TrackingPage({
 
 function Shell({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-background px-4 py-12">
-      <main lang={lang} className="mx-auto max-w-md space-y-8">
+    <div className="relative min-h-dvh overflow-clip bg-background px-4 py-12">
+      {/* Same backdrop as the landing hero (app/page.tsx), fading into the page background. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[32rem]">
+        <Image src="/buenos-aires-obelisco-night.jpg" alt="" fill priority className="object-cover" sizes="100vw" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/70 to-background" />
+      </div>
+      <main lang={lang} className="relative z-10 mx-auto max-w-md space-y-8">
         {children}
       </main>
     </div>
