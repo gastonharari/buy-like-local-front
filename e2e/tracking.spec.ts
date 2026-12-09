@@ -33,20 +33,25 @@ test('a token that is not a UUID shows the not-found page', async ({ page }) => 
   await expectNotFound(page, '/track/not-a-tracking-number');
 });
 
-test('CRM order renders in the order language, with dates and the client note', async ({ page }) => {
+test('CRM order renders in the order language, with items, address, dates and the client note', async ({ page }) => {
   const id = '11111111-1111-4111-8111-111111111111';
   const response = await page.goto(`/track/${id}`);
   expect(response?.status()).toBe(200);
   await expect(page.locator('main')).toHaveAttribute('lang', 'es');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seguimiento del pedido');
   await expect(page.getByTestId('tracking-number')).toHaveText(id);
-  await expect(page.getByTestId('tracking-summary')).toHaveText('Alfajores Havanna x12');
+  await expect(page.getByTestId('tracking-order')).toContainText('Tu pedido');
+  await expect(page.getByTestId('tracking-item')).toHaveText([/Alfajores Havanna\s*× 12/, /Dulce de leche\s*× 2/]);
+  await expect(page.getByTestId('tracking-order')).toContainText('Dirección de entrega');
+  await expect(page.getByTestId('tracking-address')).toHaveText('Av. Scalabrini Ortiz 1355 4I, Palermo');
   await expect(page.getByTestId('tracking-status')).toHaveText('En camino');
-  await expect(page.locator('li[data-step-done="true"]')).toHaveCount(3);
+  // "Comprado" and "Compra confirmada" are separate ticks with the same date.
+  await expect(page.locator('li[data-step="PURCHASE_CONFIRMED"]')).toContainText('Compra confirmada');
+  await expect(page.locator('li[data-step-done="true"]')).toHaveCount(4);
   await expect(page.locator('li[data-step-done="false"]')).toHaveCount(1);
   await expect(page.locator('li[aria-current="step"]')).toHaveAttribute('data-step', 'IN_DELIVERY');
   // One date per reached step, in Buenos Aires time.
-  await expect(page.getByTestId('tracking-step-date')).toHaveCount(3);
+  await expect(page.getByTestId('tracking-step-date')).toHaveCount(4);
   await expect(page.getByTestId('tracking-step-date').first()).toHaveAttribute('datetime', '2026-12-01T15:00:00Z');
   await expect(page.getByTestId('tracking-step-date').first()).toContainText('2026');
   await expect(page.getByTestId('tracking-note')).toContainText('Llega el martes por la tarde.');
@@ -62,10 +67,15 @@ test('?lang= overrides the order language', async ({ page }) => {
 test('ECOMMERCE order shows the RECEIVED step ahead, pt-BR maps to Portuguese, no note box', async ({ page }) => {
   await page.goto('/track/22222222-2222-4222-8222-222222222222');
   await expect(page.locator('main')).toHaveAttribute('lang', 'pt');
-  await expect(page.getByTestId('tracking-status')).toHaveText('Comprado');
+  await expect(page.getByTestId('tracking-status')).toHaveText('Compra confirmada');
+  await expect(page.locator('li[aria-current="step"]')).toHaveAttribute('data-step', 'PURCHASE_CONFIRMED');
   await expect(page.locator('li[data-step="RECEIVED"]')).toHaveAttribute('data-step-done', 'false');
   await expect(page.locator('li[data-step="RECEIVED"]')).toContainText('Recebido por nós');
-  await expect(page.locator('li')).toHaveCount(5);
+  await expect(page.locator('li[data-step]')).toHaveCount(6);
+  // An item without a recorded quantity shows just the name; no address on the order.
+  await expect(page.getByTestId('tracking-item')).toHaveText('Zapatillas Topper');
+  await expect(page.getByTestId('tracking-item-quantity')).toHaveCount(0);
+  await expect(page.getByTestId('tracking-address')).toHaveCount(0);
   await expect(page.getByTestId('tracking-note')).toHaveCount(0);
 });
 
@@ -74,6 +84,16 @@ test('cancelled order says so and marks no current step', async ({ page }) => {
   await expect(page.getByTestId('tracking-status')).toHaveText('Order cancelled');
   await expect(page.getByTestId('tracking-status')).toHaveAttribute('data-cancelled', 'true');
   await expect(page.locator('li[aria-current="step"]')).toHaveCount(0);
+  await expect(page.getByTestId('tracking-order')).toHaveCount(0);
+});
+
+test('never shows the Spanish summary, and skips step keys it does not know', async ({ page }) => {
+  await page.goto('/track/44444444-4444-4444-8444-444444444444');
+  await expect(page.getByTestId('tracking-status')).toHaveText('Purchased');
+  await expect(page.locator('main')).not.toContainText('Resumen en español');
+  await expect(page.getByTestId('tracking-order')).toHaveCount(0);
+  await expect(page.locator('li[data-step]')).toHaveCount(3);
+  await expect(page.locator('main')).not.toContainText('SOME_FUTURE_STEP');
 });
 
 test('a CRM outage shows the WhatsApp fallback, not an error page', async ({ page }) => {

@@ -29,7 +29,15 @@ export const LEGACY_TRACKING_ORDERS: Record<string, LegacyTrackingOrder> = {
 
 // --- CRM-backed tracking -----------------------------------------------------------------
 
-export const TRACKING_STEP_KEYS = ["PAYMENT_RECEIVED", "PURCHASED", "RECEIVED", "IN_DELIVERY", "DELIVERED"] as const
+// PURCHASE_CONFIRMED is a page-only step the CRM mirrors from PURCHASED (same date).
+export const TRACKING_STEP_KEYS = [
+  "PAYMENT_RECEIVED",
+  "PURCHASED",
+  "PURCHASE_CONFIRMED",
+  "RECEIVED",
+  "IN_DELIVERY",
+  "DELIVERED",
+] as const
 export type TrackingStepKey = (typeof TRACKING_STEP_KEYS)[number]
 
 export type TrackingStep = {
@@ -39,12 +47,21 @@ export type TrackingStep = {
   reached_at: string | null
 }
 
+export type TrackingItem = {
+  /** As written on the order (usually the store's product title). */
+  name: string
+  /** null when the order doesn't record one. */
+  quantity: number | null
+}
+
 /** The CRM's allowlisted view of an order. */
 export type CRMTracking = {
   token: string
   status: string
   type: string
-  summary: string
+  /** Missing on a CRM older than the items field: treat as none. */
+  items?: TrackingItem[]
+  delivery_address?: string | null
   public_note: string | null
   language: string | null
   /** Last reached step, "" before payment. */
@@ -63,6 +80,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export function isTrackingToken(id: string): boolean {
   return UUID_RE.test(id)
+}
+
+export function isTrackingStepKey(key: string): key is TrackingStepKey {
+  return (TRACKING_STEP_KEYS as readonly string[]).includes(key)
 }
 
 export async function fetchTracking(token: string): Promise<TrackingResult> {

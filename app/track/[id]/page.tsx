@@ -6,6 +6,7 @@ import {
   LEGACY_TRACKING_STEPS,
   fetchTracking,
   formatStepDate,
+  isTrackingStepKey,
   resolveTrackingLang,
   type CRMTracking,
   type LegacyTrackingOrder,
@@ -79,7 +80,15 @@ function WhatsAppFooter({ lang }: { lang: Lang }) {
 
 function CRMTrackingView({ tracking, lang }: { tracking: CRMTracking; lang: Lang }) {
   const t = translations[lang].tracking
-  const status = tracking.cancelled ? t.cancelled : tracking.current ? t.steps[tracking.current] : t.awaitingPayment
+  const status = tracking.cancelled
+    ? t.cancelled
+    : tracking.current && isTrackingStepKey(tracking.current)
+      ? t.steps[tracking.current]
+      : t.awaitingPayment
+  // A step key this build doesn't know (a newer CRM) is skipped rather than shown raw.
+  const steps = tracking.steps.filter((s) => isTrackingStepKey(s.key))
+  const items = (tracking.items ?? []).filter((i) => i.name)
+  const address = tracking.delivery_address?.trim()
 
   return (
     <Shell lang={lang}>
@@ -92,10 +101,34 @@ function CRMTrackingView({ tracking, lang }: { tracking: CRMTracking; lang: Lang
         </p>
       </header>
 
-      {tracking.summary && (
-        <p data-testid="tracking-summary" className="text-base text-foreground">
-          {tracking.summary}
-        </p>
+      {(items.length > 0 || address) && (
+        <section data-testid="tracking-order" className="space-y-4">
+          {items.length > 0 && (
+            <div>
+              <p className="text-sm text-muted-foreground">{t.itemsLabel}</p>
+              <ul className="mt-2 space-y-1">
+                {items.map((item, i) => (
+                  <li key={i} data-testid="tracking-item" className="flex gap-3 text-base text-foreground">
+                    <span className="min-w-0 flex-1 break-words">{item.name}</span>
+                    {item.quantity != null && (
+                      <span data-testid="tracking-item-quantity" className="shrink-0 text-muted-foreground">
+                        × {item.quantity}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {address && (
+            <div>
+              <p className="text-sm text-muted-foreground">{t.addressLabel}</p>
+              <p data-testid="tracking-address" className="mt-1 whitespace-pre-line break-words text-base text-foreground">
+                {address}
+              </p>
+            </div>
+          )}
+        </section>
       )}
 
       <section className="rounded-[var(--radius)] border border-border bg-card p-6">
@@ -109,7 +142,7 @@ function CRMTrackingView({ tracking, lang }: { tracking: CRMTracking; lang: Lang
         </p>
 
         <ol className="mt-6 space-y-5">
-          {tracking.steps.map((step, i) => {
+          {steps.map((step, i) => {
             // A status is a milestone: once reached it's ticked, the current one included.
             const done = step.reached
             const active = !tracking.cancelled && step.key === tracking.current
@@ -138,7 +171,7 @@ function CRMTrackingView({ tracking, lang }: { tracking: CRMTracking; lang: Lang
                       .filter(Boolean)
                       .join(" ")}
                   >
-                    {t.steps[step.key] ?? step.key}
+                    {t.steps[step.key]}
                   </span>
                   {done && step.reached_at && (
                     <time data-testid="tracking-step-date" dateTime={step.reached_at} className="text-xs text-muted-foreground">

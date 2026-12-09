@@ -33,7 +33,12 @@ interface LangConfig {
     awaitingPayment: string
     cancelled: string
     noteLabel: string
-    steps: Record<"PAYMENT_RECEIVED" | "PURCHASED" | "RECEIVED" | "IN_DELIVERY" | "DELIVERED", string>
+    itemsLabel: string
+    addressLabel: string
+    steps: Record<
+      "PAYMENT_RECEIVED" | "PURCHASED" | "PURCHASE_CONFIRMED" | "RECEIVED" | "IN_DELIVERY" | "DELIVERED",
+      string
+    >
     questions: string
     whatsapp: string
     unavailable: string
@@ -153,9 +158,12 @@ export const translations: Record<Lang, LangConfig> = {
       awaitingPayment: "Awaiting payment",
       cancelled: "Order cancelled",
       noteLabel: "Note from your concierge",
+      itemsLabel: "Your order",
+      addressLabel: "Delivery address",
       steps: {
         PAYMENT_RECEIVED: "Payment received",
         PURCHASED: "Purchased",
+        PURCHASE_CONFIRMED: "Purchase confirmed",
         RECEIVED: "Received by us",
         IN_DELIVERY: "On its way",
         DELIVERED: "Delivered",
@@ -284,9 +292,12 @@ export const translations: Record<Lang, LangConfig> = {
       awaitingPayment: "Esperando el pago",
       cancelled: "Pedido cancelado",
       noteLabel: "Nota de tu concierge",
+      itemsLabel: "Tu pedido",
+      addressLabel: "Dirección de entrega",
       steps: {
         PAYMENT_RECEIVED: "Pago recibido",
         PURCHASED: "Comprado",
+        PURCHASE_CONFIRMED: "Compra confirmada",
         RECEIVED: "Recibido por nosotros",
         IN_DELIVERY: "En camino",
         DELIVERED: "Entregado",
@@ -409,9 +420,12 @@ export const translations: Record<Lang, LangConfig> = {
       awaitingPayment: "Aguardando pagamento",
       cancelled: "Pedido cancelado",
       noteLabel: "Nota do seu concierge",
+      itemsLabel: "Seu pedido",
+      addressLabel: "Endereço de entrega",
       steps: {
         PAYMENT_RECEIVED: "Pagamento recebido",
         PURCHASED: "Comprado",
+        PURCHASE_CONFIRMED: "Compra confirmada",
         RECEIVED: "Recebido por nós",
         IN_DELIVERY: "A caminho",
         DELIVERED: "Entregue",
