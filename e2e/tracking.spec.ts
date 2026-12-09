@@ -41,7 +41,9 @@ test('CRM order renders in the order language, with items, address, dates and th
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seguimiento del pedido');
   await expect(page.getByTestId('tracking-number')).toHaveText(id);
   await expect(page.getByTestId('tracking-order')).toContainText('Tu pedido');
-  await expect(page.getByTestId('tracking-item')).toHaveText([/Alfajores Havanna\s*× 12/, /Dulce de leche\s*× 2/]);
+  await expect(page.getByTestId('tracking-item')).toHaveText([/Alfajores Havanna\s*Mixtos, caja x12\s*× 12/, /Dulce de leche\s*× 2/]);
+  // The variant is the product's second line; an item without one shows just the name.
+  await expect(page.getByTestId('tracking-item-variant')).toHaveText(['Mixtos, caja x12']);
   await expect(page.getByTestId('tracking-order')).toContainText('Dirección de entrega');
   await expect(page.getByTestId('tracking-address')).toHaveText('Av. Scalabrini Ortiz 1355 4I, Palermo');
   await expect(page.getByTestId('tracking-status')).toHaveText('En camino');
@@ -55,6 +57,11 @@ test('CRM order renders in the order language, with items, address, dates and th
   await expect(page.getByTestId('tracking-step-date').first()).toHaveAttribute('datetime', '2026-12-01T15:00:00Z');
   await expect(page.getByTestId('tracking-step-date').first()).toContainText('2026');
   await expect(page.getByTestId('tracking-note')).toContainText('Llega el martes por la tarde.');
+  // The tracking number is a footnote: last thing on the page, after the WhatsApp line.
+  const footerFirst = await page.getByTestId('tracking-number').evaluate(
+    (num) => !!(document.querySelector('[data-testid="tracking-note"]')!.compareDocumentPosition(num) & Node.DOCUMENT_POSITION_FOLLOWING),
+  );
+  expect(footerFirst).toBe(true);
 });
 
 test('?lang= overrides the order language', async ({ page }) => {
@@ -62,6 +69,23 @@ test('?lang= overrides the order language', async ({ page }) => {
   await expect(page.getByTestId('tracking-status')).toHaveText('On its way');
   await page.goto('/track/11111111-1111-4111-8111-111111111111?lang=pt');
   await expect(page.getByTestId('tracking-status')).toHaveText('A caminho');
+});
+
+test('the ES/EN/PT switcher changes the language on the same link', async ({ page }) => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  await page.goto(`/track/${id}`);
+  const nav = page.getByTestId('tracking-lang');
+  await expect(nav.getByRole('link', { name: 'ES' })).toHaveAttribute('aria-current', 'true');
+  await nav.getByRole('link', { name: 'EN' }).click();
+  await expect(page).toHaveURL(`/track/${id}?lang=en`);
+  await expect(page.locator('main')).toHaveAttribute('lang', 'en');
+  await expect(page.getByTestId('tracking-status')).toHaveText('On its way');
+  await expect(nav.getByRole('link', { name: 'EN' })).toHaveAttribute('aria-current', 'true');
+  await nav.getByRole('link', { name: 'PT' }).click();
+  await expect(page).toHaveURL(`/track/${id}?lang=pt`);
+  await expect(page.getByTestId('tracking-status')).toHaveText('A caminho');
+  await nav.getByRole('link', { name: 'ES' }).click();
+  await expect(page.getByTestId('tracking-status')).toHaveText('En camino');
 });
 
 test('ECOMMERCE order shows the RECEIVED step ahead, pt-BR maps to Portuguese, no note box', async ({ page }) => {
