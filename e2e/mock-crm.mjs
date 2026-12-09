@@ -1,0 +1,64 @@
+// Stand-in for the CRM's GET /api/internal/tracking/:token during e2e (the landing's CI has no
+// CRM). Started by playwright.config.ts as a second webServer; the Next dev server gets
+// CRM_API_URL pointing here. Fixture tokens are exported for the specs via e2e/tracking-fixtures.ts.
+import { createServer } from 'node:http';
+
+const PORT = Number(process.env.MOCK_CRM_PORT ?? 3998);
+const TOKEN = process.env.MOCK_CRM_INTERNAL_TOKEN ?? 'e2e-internal-token';
+
+const step = (key, reached_at) => ({ key, reached: reached_at !== null, reached_at });
+
+const FIXTURES = {
+  // FOOD order on its way, Spanish traveler, with a note.
+  '11111111-1111-4111-8111-111111111111': {
+    status: 'IN_DELIVERY', type: 'FOOD', summary: 'Alfajores Havanna x12', language: 'es',
+    public_note: 'Llega el martes por la tarde.', current: 'IN_DELIVERY', cancelled: false,
+    steps: [
+      step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
+      step('PURCHASED', '2026-12-02T15:00:00Z'),
+      step('IN_DELIVERY', '2026-12-03T15:00:00Z'),
+      step('DELIVERED', null),
+    ],
+  },
+  // ECOMMERCE order bought, RECEIVED still ahead; Portuguese traveler, no note.
+  '22222222-2222-4222-8222-222222222222': {
+    status: 'PURCHASED', type: 'ECOMMERCE', summary: 'Zapatillas', language: 'pt-BR',
+    public_note: null, current: 'PURCHASED', cancelled: false,
+    steps: [
+      step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
+      step('PURCHASED', '2026-12-02T15:00:00Z'),
+      step('RECEIVED', null),
+      step('IN_DELIVERY', null),
+      step('DELIVERED', null),
+    ],
+  },
+  // Cancelled after purchase; no language on the order.
+  '33333333-3333-4333-8333-333333333333': {
+    status: 'CANCELLED', type: 'OTHER', summary: 'Entradas', language: null,
+    public_note: null, current: 'PURCHASED', cancelled: true,
+    steps: [
+      step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
+      step('PURCHASED', '2026-12-02T15:00:00Z'),
+      step('IN_DELIVERY', null),
+      step('DELIVERED', null),
+    ],
+  },
+};
+// The CRM is down for this one.
+const OUTAGE = '55555555-5555-4555-8555-555555555555';
+
+createServer((req, res) => {
+  const send = (status, body) => {
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(body));
+  };
+  if (req.url === '/health') return send(200, { status: 'ok' });
+  const m = req.url?.match(/^\/api\/internal\/tracking\/([^/?]+)$/);
+  if (!m) return send(404, { error: 'not found' });
+  if (req.headers['x-internal-token'] !== TOKEN) return send(401, { error: 'unauthorized' });
+  const token = decodeURIComponent(m[1]).toLowerCase();
+  if (token === OUTAGE) return send(500, { error: 'service error' });
+  const f = FIXTURES[token];
+  if (!f) return send(404, { error: 'tracking not found' });
+  return send(200, { token, ...f });
+}).listen(PORT, () => console.log(`[mock-crm] listening on :${PORT}`));

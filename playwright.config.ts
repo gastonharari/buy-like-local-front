@@ -10,6 +10,8 @@ import { defineConfig, devices } from '@playwright/test';
 // E2E_PORT moves both the server and the baseURL (e.g. E2E_PORT=3157 when :3001 is taken by
 // another checkout — reuseExistingServer would otherwise test that checkout's code).
 const PORT = Number(process.env.E2E_PORT ?? 3001);
+const MOCK_CRM_PORT = Number(process.env.E2E_MOCK_CRM_PORT ?? 3998);
+const MOCK_CRM_INTERNAL_TOKEN = 'e2e-internal-token';
 
 export default defineConfig({
   testDir: './e2e',
@@ -23,10 +25,23 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [{ name: 'ui', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: `npx next dev -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-  },
+  webServer: [
+    // Stand-in CRM for /track/<token> (e2e/mock-crm.mjs). Started first so the dev server's
+    // CRM_API_URL answers. A reused :3001 dev server was started without these env vars, so
+    // the CRM-backed tracking tests need a fresh one (E2E_PORT) locally.
+    {
+      command: 'node e2e/mock-crm.mjs',
+      url: `http://localhost:${MOCK_CRM_PORT}/health`,
+      reuseExistingServer: !process.env.CI,
+      env: { MOCK_CRM_PORT: String(MOCK_CRM_PORT), MOCK_CRM_INTERNAL_TOKEN },
+      timeout: 30 * 1000,
+    },
+    {
+      command: `npx next dev -p ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: !process.env.CI,
+      env: { CRM_API_URL: `http://localhost:${MOCK_CRM_PORT}`, INTERNAL_API_TOKEN: MOCK_CRM_INTERNAL_TOKEN },
+      timeout: 120 * 1000,
+    },
+  ],
 });
