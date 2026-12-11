@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic"
 // campaigns/2026-11-08/contrato-api-clicks.md). The browser POSTs here when it lands with
 // gclid / gbraid / wbraid; this forwards the body untouched to the CRM's
 // POST /api/internal/ad-clicks with the internal token and returns the CRM's status and JSON as
-// they are (201/200 {code, channel, click_id}, 400, 422, 500). Same shape as /api/wa-onboarding:
+// they are (201/200 {code, channel, click_id}, 400, 422, 500). Same shape as /api/r/start-whatsapp:
 // the browser never holds INTERNAL_API_TOKEN and the CRM needs no CORS exception.
 // Not /api/internal/clicks: that path is the partner-referral click log (docs/referrals.md).
 const CRM_TIMEOUT_MS = 3000

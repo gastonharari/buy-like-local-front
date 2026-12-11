@@ -19,11 +19,9 @@ configuration.
 
 | Var | Scope | Required | Purpose |
 |---|---|---|---|
-| `CRM_API_URL` | server | **yes, for referrals and order tracking** | CRM API Gateway base URL; also used by `/api/wa-onboarding` (`/wa-connect`'s proxy) and `/track/[id]`. **No trailing slash.** |
-| `INTERNAL_API_TOKEN` | server | **yes, for referrals and order tracking** | shared secret; must equal SSM `/buy-like-local-prod/INTERNAL_API_TOKEN`; also used by `/api/wa-onboarding` and `/track/[id]` |
+| `CRM_API_URL` | server | **yes, for referrals and order tracking** | CRM API Gateway base URL; also used by `/api/clicks` and `/track/[id]`. **No trailing slash.** |
+| `INTERNAL_API_TOKEN` | server | **yes, for referrals and order tracking** | shared secret; must equal SSM `/buy-like-local-prod/INTERNAL_API_TOKEN`; also used by `/api/clicks` and `/track/[id]` |
 | `NEXT_PUBLIC_CHAT_URL` | client | no | chat iframe URL; falls back to `https://concierge-crm.vercel.app/chat` |
-| `NEXT_PUBLIC_WA_CONFIG_ID` | client | no | Meta Embedded Signup configuration id used by `/wa-connect` (can also be passed as `?config_id=`) |
-| `NEXT_PUBLIC_FB_APP_ID` | client | no | Meta app id `/wa-connect` passes to `FB.init`; falls back to the Concierge app id |
 | `KV_REST_API_URL` | server | no | injected by Vercel when the KV integration is connected |
 | `KV_REST_API_TOKEN` | server | no | same |
 | `NEXT_PUBLIC_GOOGLE_ADS_ID` | client | no | Google Ads tag, `AW-123456789` (Google Ads → Goals → Conversions → the action → Tag setup). Configured on the existing gtag.js. |
@@ -164,12 +162,12 @@ must match the FAQ visible on its own page):
 
 - `app/robots.ts`: explicit `Allow: /` groups for **OAI-SearchBot**, **ChatGPT-User** and
   **Bingbot**, plus `*`. A crawler that matches a named group ignores `*`, so each group repeats the
-  same Disallow list — only `/api/` and `/wa-connect`. GPTBot (training) isn't named and falls
+  same Disallow list — only `/api/`. GPTBot (training) isn't named and falls
   under `*`.
 - `app/sitemap.ts`: `/`, the nine guides and three FAQ hubs (EN/ES/PT) and `/privacy`, with hreflang alternates
   and their **real** last-modified dates (guides: `updated` in `lib/content/guides.ts`; `/` and
   `/privacy`: constants in the file — bump them when those pages change). Not listed: `/r/*`,
-  `/track/*`, `/wa-connect`, `/payment-success`.
+  `/track/*`, `/payment-success`.
 
 ### Redirects
 
@@ -198,7 +196,7 @@ Runs on PRs to `main` and on pushes to `main`.
 | Job | Does |
 |---|---|
 | `build` | `next build` |
-| `e2e` | Playwright, everything under `e2e/` (landing smoke, privacy, tracking, wa-connect, the WhatsApp ref, the FAQ JSON-LD). Pinned to `ubuntu-24.04` — Playwright has no Chromium for 26.04 yet. Locally, `E2E_PORT=<port> npm run test:e2e` when `:3001` is taken by another checkout (otherwise `reuseExistingServer` silently tests that one). Playwright also starts `e2e/mock-crm.mjs` on `:3998` (`E2E_MOCK_CRM_PORT`) and hands the dev server `CRM_API_URL`/`INTERNAL_API_TOKEN` pointing at it, for the CRM-backed `/track` tests — a reused dev server lacks those, so use a fresh `E2E_PORT` locally. |
+| `e2e` | Playwright, everything under `e2e/` (landing smoke, privacy, tracking, the WhatsApp ref, the FAQ JSON-LD). Pinned to `ubuntu-24.04` — Playwright has no Chromium for 26.04 yet. Locally, `E2E_PORT=<port> npm run test:e2e` when `:3001` is taken by another checkout (otherwise `reuseExistingServer` silently tests that one). Playwright also starts `e2e/mock-crm.mjs` on `:3998` (`E2E_MOCK_CRM_PORT`) and hands the dev server `CRM_API_URL`/`INTERNAL_API_TOKEN` pointing at it, for the CRM-backed `/track` tests — a reused dev server lacks those, so use a fresh `E2E_PORT` locally. |
 | `e2e-coverage` | **warn only** — sticky PR comment when product code changed without an e2e test |
 | `docs-coverage` | **warn only** — sticky PR comment when product code changed without a `docs/` update |
 
