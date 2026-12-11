@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/faq"
 
 // /sitemap.xml — every public, indexable page with its real last-modified date (not the build
 // time: a lastModified that changes on every deploy teaches crawlers to ignore it).
-// Left out on purpose: /r/[code] (partner referrals), /track/[id] and /wa-connect (noindex),
+// Left out on purpose: /r/[code] (partner referrals), /track/[id] (noindex),
 // /payment-success (PayPal return page) and the API routes.
 //
 // Dates: guides and FAQ hubs take `updated` from lib/content/guides.ts. For "/" and "/privacy",
