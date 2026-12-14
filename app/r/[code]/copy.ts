@@ -1,6 +1,7 @@
 // Copy for /r/[code]. A plain module (not "use client") so the server page can build the
 // link-preview metadata from the same strings the client renders.
 import type { Lang } from "@/lib/translations"
+import { WA_NUMBER } from "@/lib/wa-ref"
 
 export type PartnerData = {
   code: string
@@ -11,6 +12,9 @@ export type PartnerData = {
   discount_pct?: number | null
   message_template?: string | null
   active: boolean
+  // The wa.me link the WhatsApp button opens, built by the CRM: our number plus the partner's
+  // prefill, which ends in "[REF:CODE]". That marker is what ties the guest to the partner.
+  wa_url?: string | null
 }
 
 type ReferralCopy = {
@@ -19,15 +23,6 @@ type ReferralCopy = {
   blurb: string
   whatsappCta: string
   webchatCta: string
-  modalTitle: string
-  modalDescription: string
-  phoneLabel: string
-  phonePlaceholder: string
-  nameLabel: string
-  namePlaceholder: string
-  continueBtn: string
-  loadingBtn: string
-  errorMsg: string
 }
 
 // Also the link-preview description (page.tsx generateMetadata).
@@ -41,16 +36,6 @@ export const COPY: Record<Lang, ReferralCopy> = {
     blurb: `${EN_SUMMARY} Pick how you want to talk to us:`,
     whatsappCta: "Continue on WhatsApp",
     webchatCta: "Continue on web chat",
-    modalTitle: "What's your WhatsApp number?",
-    modalDescription:
-      "We'll create your contact and open WhatsApp with a pre-filled message.",
-    phoneLabel: "WhatsApp number (with country code)",
-    phonePlaceholder: "+1 555 123 4567",
-    nameLabel: "Your first name (optional)",
-    namePlaceholder: "Jane",
-    continueBtn: "Continue to WhatsApp",
-    loadingBtn: "Connecting...",
-    errorMsg: "Couldn't connect. Try again in a moment.",
   },
   es: {
     defaultHeadline: (name) => `Bienvenido — huésped de ${name}`,
@@ -60,16 +45,6 @@ export const COPY: Record<Lang, ReferralCopy> = {
       "Concierge te ayuda con MercadoLibre, tiendas locales y reservas en Buenos Aires. Elegí cómo querés hablar con nosotros:",
     whatsappCta: "Seguir por WhatsApp",
     webchatCta: "Seguir por chat web",
-    modalTitle: "¿Cuál es tu número de WhatsApp?",
-    modalDescription:
-      "Creamos tu contacto y abrimos WhatsApp con un mensaje pre-escrito.",
-    phoneLabel: "Número de WhatsApp (con código de país)",
-    phonePlaceholder: "+54 9 11 1234 5678",
-    nameLabel: "Tu nombre (opcional)",
-    namePlaceholder: "Juan",
-    continueBtn: "Continuar a WhatsApp",
-    loadingBtn: "Conectando...",
-    errorMsg: "No pudimos conectar. Intentá de nuevo en un momento.",
   },
   pt: {
     defaultHeadline: (name) => `Bem-vindo — hóspede do ${name}`,
@@ -79,16 +54,6 @@ export const COPY: Record<Lang, ReferralCopy> = {
       "Concierge ajuda você com MercadoLibre, lojas locais e reservas em Buenos Aires. Escolha como quer falar com a gente:",
     whatsappCta: "Continuar no WhatsApp",
     webchatCta: "Continuar no chat web",
-    modalTitle: "Qual é o seu número de WhatsApp?",
-    modalDescription:
-      "Criamos seu contato e abrimos o WhatsApp com uma mensagem pré-escrita.",
-    phoneLabel: "Número de WhatsApp (com código do país)",
-    phonePlaceholder: "+55 11 91234 5678",
-    nameLabel: "Seu primeiro nome (opcional)",
-    namePlaceholder: "João",
-    continueBtn: "Continuar para o WhatsApp",
-    loadingBtn: "Conectando...",
-    errorMsg: "Não conseguimos conectar. Tente novamente em instantes.",
   },
 }
 
@@ -110,4 +75,12 @@ export function referralHeadline(lang: Lang, partner: PartnerData): string {
   const name = partnerDisplayName(partner.name)
   const pct = formatPct(lang, partner.discount_pct)
   return pct ? t.discountHeadline(name, pct) : t.defaultHeadline(name)
+}
+
+// The WhatsApp button's link. Normally the CRM's wa_url. Without one (CRM down, an older CRM, a
+// KV record from before wa_url) it still carries "[REF:CODE]", so a CRM blip doesn't cost the
+// partner the guest: the CRM attributes whoever sends the marker. An unknown code is ignored there.
+export function referralWhatsAppURL(partner: PartnerData): string {
+  if (partner.wa_url) return partner.wa_url
+  return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Hola! [REF:${partner.code}]`)}`
 }

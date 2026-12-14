@@ -75,3 +75,47 @@ test('uses the landing hero backdrop', async ({ page }) => {
   await page.goto('/r/e2e-max');
   await expect(page.locator('main img[src*="obelisco"]')).toBeAttached();
 });
+
+const MAX_WA_URL = 'https://wa.me/5491158637341?text=Hola%21%20Vengo%20de%20Max%20%5BREF%3Ae2e-max%5D';
+
+test('the WhatsApp button opens the CRM wa_url, with no phone form', async ({ page }) => {
+  await page.goto('/r/e2e-max');
+  const wa = page.getByRole('link', { name: 'Continue on WhatsApp' });
+  await expect(wa).toHaveAttribute('href', MAX_WA_URL);
+  await expect(page.locator('input[type="tel"], [role="dialog"]')).toHaveCount(0);
+});
+
+// No wa_url (an older CRM, CRM down, unknown code): the link still carries [REF:<code>], which is
+// what the CRM attributes the guest by.
+for (const code of ['e2e-hotel', 'no-such-partner']) {
+  test(`without a wa_url the WhatsApp button still carries [REF:${code}]`, async ({ page }) => {
+    await page.goto(`/r/${code}`);
+    const href = await page.getByRole('link', { name: 'Continue on WhatsApp' }).getAttribute('href');
+    const url = new URL(href ?? '');
+    expect(url.origin + url.pathname).toBe('https://wa.me/5491158637341');
+    expect(url.searchParams.get('text')).toBe(`Hola! [REF:${code}]`);
+  });
+}
+
+test('tapping the WhatsApp button fires the Meta Pixel Lead event', async ({ page }) => {
+  // Record fbq calls (the Pixel snippet keeps an existing fbq) and stop the click before it leaves
+  // for wa.me, so the record is still there to read. A capture listener's preventDefault doesn't
+  // stop React's onClick.
+  await page.addInitScript(() => {
+    const w = window as unknown as { fbq: (...a: unknown[]) => void; __fbq: unknown[][] };
+    w.__fbq = [];
+    w.fbq = (...a: unknown[]) => w.__fbq.push(a);
+    document.addEventListener(
+      'click',
+      (e) => {
+        if ((e.target as Element).closest('a[href^="https://wa.me/"]')) e.preventDefault();
+      },
+      true,
+    );
+  });
+  await page.goto('/r/e2e-max');
+  await page.getByRole('link', { name: 'Continue on WhatsApp' }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __fbq: unknown[][] }).__fbq))
+    .toContainEqual(['track', 'Lead']);
+});

@@ -2,20 +2,10 @@
 
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import Image from "next/image"
 import type { Lang } from "@/lib/translations"
 import { MessageCircle, Globe } from "lucide-react"
-import { COPY, referralHeadline, type PartnerData } from "./copy"
+import { COPY, referralHeadline, referralWhatsAppURL, type PartnerData } from "./copy"
 
 function detectLang(): Lang {
   if (typeof window === "undefined") return "en"
@@ -31,11 +21,6 @@ const CHAT_BASE_URL = process.env.NEXT_PUBLIC_CHAT_URL ?? "https://concierge-crm
 
 export function ReferralLanding({ partner }: { partner: PartnerData }) {
   const [lang, setLang] = useState<Lang>("en")
-  const [open, setOpen] = useState(false)
-  const [phone, setPhone] = useState("")
-  const [name, setName] = useState("")
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const detected = detectLang()
@@ -58,27 +43,12 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
     document.title = headline
   }, [headline])
 
-  async function handleWhatsAppSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!phone.trim()) return
-    setSubmitting(true)
-    setError(null)
-    try {
-      const r = await fetch("/api/r/start-whatsapp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: phone.trim(), name: name.trim(), code: partner.code }),
-      })
-      if (!r.ok) throw new Error("network")
-      const { wa_url } = (await r.json()) as { wa_url: string }
-      if (typeof window !== "undefined" && (window as any).fbq) {
-        ;(window as any).fbq("track", "Lead")
-      }
-      window.location.href = wa_url
-    } catch {
-      setError(t.errorMsg)
-      setSubmitting(false)
-    }
+  // No phone form: WhatsApp opens straight away, and the "[REF:CODE]" in the prefilled message is
+  // what attributes the guest to the partner when they send it (CRM docs/referrals.md).
+  const whatsappHref = referralWhatsAppURL(partner)
+
+  function trackLead() {
+    ;(window as any).fbq?.("track", "Lead")
   }
 
   function handleWebChat() {
@@ -127,13 +97,15 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
 
         <div className="w-full flex flex-col gap-3">
           <Button
+            asChild
             size="lg"
             className="w-full text-base font-semibold"
             style={{ backgroundColor: "#25D366", color: "white" }}
-            onClick={() => setOpen(true)}
           >
-            <MessageCircle className="mr-2 h-5 w-5" />
-            {t.whatsappCta}
+            <a href={whatsappHref} onClick={trackLead}>
+              <MessageCircle className="mr-2 h-5 w-5" />
+              {t.whatsappCta}
+            </a>
           </Button>
           <Button
             size="default"
@@ -152,49 +124,6 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
         </div>
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="bg-card border-border">
-          <DialogHeader>
-            <DialogTitle>{t.modalTitle}</DialogTitle>
-            <DialogDescription>{t.modalDescription}</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleWhatsAppSubmit} className="space-y-4">
-            <div className="space-y-1">
-              <Label htmlFor="phone">{t.phoneLabel}</Label>
-              <Input
-                id="phone"
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder={t.phonePlaceholder}
-                autoFocus
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="name">{t.nameLabel}</Label>
-              <Input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t.namePlaceholder}
-              />
-            </div>
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            <DialogFooter>
-              <Button
-                type="submit"
-                disabled={submitting}
-                style={{ backgroundColor: "#25D366", color: "white" }}
-                className="w-full"
-              >
-                {submitting ? t.loadingBtn : t.continueBtn}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
     </main>
   )
 }

@@ -67,8 +67,8 @@ Rules worth knowing before you change anything:
 
 ## The proxy — `app/api/clicks/route.ts`
 
-Same shape as `/api/r/start-whatsapp`: server-only `CRM_API_URL` + `INTERNAL_API_TOKEN` (already
-required by the referral flow — no new variables), status and JSON of the CRM passed through.
+A server-side hop with the server-only `CRM_API_URL` + `INTERNAL_API_TOKEN` (already required by
+the referral flow — no new variables), status and JSON of the CRM passed through.
 
 | Status | When |
 |---|---|

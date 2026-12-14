@@ -43,9 +43,9 @@ changing one needs a redeploy.
 The token must never reach the browser. They're set in Vercel (Production scope) and are in no
 committed `.env`.
 
-If either is missing: `/r/[code]` degrades to the generic page and `/api/r/start-whatsapp` returns
-`500`, surfacing as "No pudimos conectar" in the modal. Both paths log to the server console with a
-`[r/[code]]` or `[start-whatsapp]` prefix.
+If either is missing: `/r/[code]` degrades to the generic page, whose WhatsApp button falls back
+to our number with `[REF:<code>]` in the message. It logs to the server console with a `[r/[code]]`
+prefix.
 
 To pull them locally, authenticate the Vercel CLI once and use `vercel env pull` rather than
 copying values by hand.

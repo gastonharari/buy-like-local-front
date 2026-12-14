@@ -38,16 +38,18 @@ async function fetchPartnerFromCRM(code: string): Promise<PartnerData | null> {
 const fetchPartner = cache(async function fetchPartner(code: string): Promise<PartnerData | null> {
   // KV-first read at the edge — falls back to CRM if the integration is unconfigured
   // or the partner hasn't been mirrored yet (the daily reconcile-partners job could
-  // backfill, but the CRM fallback already covers the gap).
+  // backfill, but the CRM fallback already covers the gap). A record without wa_url
+  // predates the CRM returning it, so it counts as a miss: the CRM's link is fresher.
+  let cached: PartnerData | null = null
   if (kvEnabled()) {
     try {
-      const cached = await kvGet<PartnerData>(`partner:${code}`)
-      if (cached) return cached
+      cached = await kvGet<PartnerData>(`partner:${code}`)
+      if (cached?.wa_url) return cached
     } catch (err) {
       console.error("[r/[code]] kv get failed:", err)
     }
   }
-  return fetchPartnerFromCRM(code)
+  return (await fetchPartnerFromCRM(code)) ?? cached
 })
 
 async function postClickToCRM(record: {
