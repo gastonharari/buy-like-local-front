@@ -143,7 +143,10 @@ there too, and allow the inline snippets with a nonce or hash — not `'unsafe-i
 cards, and injects **two site-wide JSON-LD blocks** in `<head>`: `Organization` and `Service`. The
 `Service` offer names no payment method (decision 6) and nothing mentions Mercado Pago or QR
 payments (decision 10, 2026-11-10; `e2e/no-mercado-pago.spec.ts` checks every page's metadata and
-JSON-LD).
+JSON-LD). Nor food delivery: it's out of scope in `BRAND.md`, so the site description, the keywords
+(no "PedidosYa") and the `Service` description don't offer it. `e2e/no-food-delivery.spec.ts` checks
+every sitemap page's visible text, metadata and JSON-LD, allowing only the FAQ's "we don't do food
+delivery" sentence.
 
 **FAQPage is per page, never in the layout** (the layout renders on every route, and a FAQPage
 must match the FAQ visible on its own page):
@@ -196,7 +199,7 @@ Runs on PRs to `main` and on pushes to `main`.
 | Job | Does |
 |---|---|
 | `build` | `next build` |
-| `e2e` | Playwright, everything under `e2e/` (landing smoke, privacy, tracking, the WhatsApp ref, the FAQ JSON-LD). Pinned to `ubuntu-24.04` — Playwright has no Chromium for 26.04 yet. Locally, `E2E_PORT=<port> npm run test:e2e` when `:3001` is taken by another checkout (otherwise `reuseExistingServer` silently tests that one). Playwright also starts `e2e/mock-crm.mjs` on `:3998` (`E2E_MOCK_CRM_PORT`) and hands the dev server `CRM_API_URL`/`INTERNAL_API_TOKEN` pointing at it, for the CRM-backed `/track` tests — a reused dev server lacks those, so use a fresh `E2E_PORT` locally. |
+| `e2e` | Playwright, everything under `e2e/` (landing smoke, privacy, tracking, the WhatsApp ref, the FAQ JSON-LD, no Mercado Pago / food delivery claims). Pinned to `ubuntu-24.04` — Playwright has no Chromium for 26.04 yet. Locally, `E2E_PORT=<port> npm run test:e2e` when `:3001` is taken by another checkout (otherwise `reuseExistingServer` silently tests that one). Playwright also starts `e2e/mock-crm.mjs` on `:3998` (`E2E_MOCK_CRM_PORT`) and hands the dev server `CRM_API_URL`/`INTERNAL_API_TOKEN` pointing at it, for the CRM-backed `/track` tests — a reused dev server lacks those, so use a fresh `E2E_PORT` locally. |
 | `e2e-coverage` | **warn only** — sticky PR comment when product code changed without an e2e test |
 | `docs-coverage` | **warn only** — sticky PR comment when product code changed without a `docs/` update |
 

@@ -33,7 +33,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   title: "Concierge — Your Local Concierge in Buenos Aires | Buy, Book & Deliver",
   description:
-    "Can't buy with foreign cards in Argentina? Concierge handles MercadoLibre, local stores, food delivery, and reservations for you. Just WhatsApp us.",
+    "Can't buy with foreign cards in Argentina? Concierge handles MercadoLibre, local stores, and reservations for you. Just WhatsApp us.",
   metadataBase: new URL("https://www.concierge.com.ar"),
   alternates: {
     canonical: "https://www.concierge.com.ar",
@@ -44,7 +44,6 @@ export const metadata: Metadata = {
     "buy MercadoLibre tourist",
     "Buenos Aires personal shopper",
     "WhatsApp concierge Argentina",
-    "PedidosYa foreign card",
     "Argentina tourist shopping",
     "buy like local Buenos Aires",
     "Argentina expat shopping",
@@ -108,7 +107,7 @@ function JsonLd() {
     "@type": "Service",
     name: "Concierge — Buenos Aires Local Concierge",
     description:
-      "WhatsApp-based concierge service for foreign tourists in Buenos Aires. We buy on MercadoLibre, order food delivery, make reservations, and deliver to your hotel or Airbnb.",
+      "WhatsApp-based concierge service for foreign tourists in Buenos Aires. We buy on MercadoLibre, make reservations, and deliver to your hotel or Airbnb.",
     provider: {
       "@type": "Organization",
       name: "Concierge",
