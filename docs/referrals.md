@@ -1,7 +1,7 @@
 # Referrals — the landing side
 
 Hotels and other partners send guests to `concierge.com.ar/r/<CODE>`. The guest gets a co-branded
-page and a WhatsApp handoff; the partner gets attribution, and the guest gets the partner's
+page and a one-tap WhatsApp handoff; the partner gets attribution, and the guest gets the partner's
 discount on the Concierge service fee.
 
 This repo owns the **page and the click pipeline**. The CRM owns the data model, the attribution
@@ -10,20 +10,19 @@ before changing anything that crosses the boundary.
 
 ## Two calls into the CRM, plus one from the widget
 
-All server-to-server, authenticated with `X-Internal-Token: $INTERNAL_API_TOKEN`:
+Both server-to-server, authenticated with `X-Internal-Token: $INTERNAL_API_TOKEN`:
 
 | From | To | For |
 |---|---|---|
-| `app/r/[code]/page.tsx` | `GET /api/internal/partners/by-code/:code` | render the partner's name, headline and discount, and the link preview |
+| `app/r/[code]/page.tsx` | `GET /api/internal/partners/by-code/:code` | render the partner's name, headline and discount, the link preview, and the WhatsApp button's `wa_url` |
 | `app/r/[code]/page.tsx` | `POST /api/internal/clicks` | log the click |
-| `app/api/r/start-whatsapp/route.ts` | `POST /api/internal/users/from-referral` | create + attribute the user, get a `wa.me` URL |
 
 Not to be confused with `POST /api/clicks` → `/api/internal/ad-clicks`: that one is for paid ad
 clicks and the WhatsApp ref ([whatsapp-ref.md](whatsapp-ref.md)), not partner referrals.
 
 `CRM_API_URL` and `INTERNAL_API_TOKEN` are **server-only** (no `NEXT_PUBLIC_` prefix) and
-**mandatory**. Without them: the referral page silently degrades to a generic "Concierge" fallback,
-and `/api/r/start-whatsapp` returns `500` so the modal shows "No pudimos conectar".
+**mandatory**. Without them the referral page silently degrades to a generic "Concierge" fallback,
+whose WhatsApp button still carries `[REF:<code>]` (see below).
 
 ## Rendering `/r/[code]`
 
@@ -37,7 +36,8 @@ request
 ```
 
 KV-first is a latency optimisation at the edge, not a source of truth — a KV miss or error always
-falls through to the CRM, so the page works with KV entirely unconfigured.
+falls through to the CRM, so the page works with KV entirely unconfigured. A KV record without
+`wa_url` counts as a miss (it predates the CRM returning one); it is used only if the CRM is down.
 
 **The page never fails on a bad code.** An unknown or inactive code renders a generic Concierge
 landing rather than a 404. A partner should never be able to break the page by mistyping a code on
@@ -114,25 +114,27 @@ with no KV at all, and every call site checks `kvEnabled()` before relying on a 
 
 ## The WhatsApp handoff
 
-`ReferralLanding` is a client component with a phone/name modal. On submit:
+**No phone form.** The WhatsApp button is a plain link (`<a href>`) to the `wa_url` that
+`by-code` returned: our number with the partner's prefilled message, which always ends in
+`[REF:CODE]`. When the guest sends it, the CRM reads that marker on the first message, attributes
+the guest to the partner and records the conversion. The template is chosen **CRM-side** — see its
+`docs/referrals.md`. Tapping the button fires the Meta Pixel `Lead` event, as the form's submit did.
 
 ```
-POST /api/r/start-whatsapp  { phone, name?, code }
-  └─ POST {CRM}/api/internal/users/from-referral  { phone, name, code, channel:"WHATSAPP" }
-       └─ upsert user, attribute to partner, record conversion
-       └─ → { user_id, wa_url }
-  └─ → { wa_url }        ← only wa_url is returned to the browser
+/r/CODE render ─ GET by-code ─► wa_url
+WhatsApp button = <a href={wa_url}> ─► wa.me, prefill "… [REF:CODE]"
+guest sends it ─► CRM: [REF:CODE] → referred_by_partner_id + conversion
 ```
 
-`user_id` is deliberately **not** forwarded to the client — the browser has no use for it and it's
-an internal identifier.
+**Without a `wa_url`** (CRM down or misconfigured, its `WHATSAPP_BUSINESS_NUMBER` unset, unknown
+code), `referralWhatsAppURL` in `app/r/[code]/copy.ts` falls back to
+`https://wa.me/<WA_NUMBER>?text=Hola! [REF:<code>]`, so a CRM blip doesn't cost the partner the
+guest. The CRM ignores a code it doesn't know.
 
-Validation is `phone` and `code` non-empty. Errors: `400` invalid body / missing fields, `500`
-server misconfigured (missing env), `502` anything wrong with the CRM call.
-
-The `wa.me` URL comes back with a prefilled message containing `[REF:CODE]`, so the operator can
-see the source even if the phone doesn't match. The template and the fallbacks are chosen
-**CRM-side** — see its `docs/referrals.md`.
+What the form used to add, and is gone: a lead for a guest who opened WhatsApp but never wrote (a
+CRM conversion now means "sent the message"), and a phone-based match for a guest who deletes the
+`[REF:CODE]` before sending — that guest is not attributed. The CRM's `POST
+/api/internal/users/from-referral` stays only until no landing build calls it.
 
 ## Web-chat attribution
 
@@ -143,12 +145,13 @@ user record. Both converge in the CRM's discount resolver.
 ## Testing
 
 `e2e/referral.spec.ts` covers the page: the WhatsApp-UA link preview, the generic preview for an
-unknown code, the headline and tab title per language, no food delivery in any language, and the
-backdrop. Partners come from `e2e/mock-crm.mjs` (`PARTNERS`: `e2e-max` with headline + 15%,
-`e2e-hotel` with neither), which also answers `POST /api/internal/clicks`. `npm run test:e2e`
+unknown code, the headline and tab title per language, no food delivery in any language, the
+backdrop, and the WhatsApp button (the CRM's `wa_url`, no phone field; the `[REF:<code>]` fallback
+without one; the Pixel `Lead` on tap). Partners come from `e2e/mock-crm.mjs` (`PARTNERS`: `e2e-max`
+with headline, 15% and a `wa_url`, `e2e-hotel` with none of them), which also answers
+`POST /api/internal/clicks`. `npm run test:e2e`
 boots it; locally, pass `E2E_PORT` / `E2E_MOCK_CRM_PORT` so Playwright doesn't reuse a `:3001`
 dev server started without `CRM_API_URL`.
 
-The WhatsApp handoff (`/api/r/start-whatsapp`) is still not mocked. The referral flow's CRM-side
-coverage lives in the CRM's `frontend/e2e/api/referrals.spec.ts` and `log-clicks.spec.ts`, which
-exercise the internal endpoints directly.
+The CRM side (`wa_url`, attribution by `[REF:CODE]`, one conversion) is covered in the CRM's
+`frontend/e2e/api/referrals.spec.ts` and `whatsapp.spec.ts`, which exercise the endpoints directly.

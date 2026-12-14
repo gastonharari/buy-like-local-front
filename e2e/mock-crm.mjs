@@ -71,8 +71,11 @@ const PARTNERS = {
   'e2e-max': {
     code: 'e2e-max', name: 'Max (@e2e.max)', active: true, discount_pct: 15,
     headline: "Welcome! Max's followers get 15% off our service fee",
+    // What the CRM's WhatsAppURL builds: our number + the partner prefill ending in [REF:CODE].
+    wa_url: 'https://wa.me/5491158637341?text=Hola%21%20Vengo%20de%20Max%20%5BREF%3Ae2e-max%5D',
   },
-  // No headline, no discount: the generic "guest of" headline in every language.
+  // No headline, no discount, no wa_url (an older CRM): the generic "guest of" headline in every
+  // language, and the WhatsApp button's [REF:CODE] fallback.
   'e2e-hotel': { code: 'e2e-hotel', name: 'Hotel E2E', active: true, headline: null, discount_pct: null },
 };
 

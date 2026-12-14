@@ -63,8 +63,8 @@ This repo is on **Next 15.5.x**. The CRM is on **Next 16**. They are *not* pinne
 - **The chat iframe is cross-origin** and cannot read this site's `localStorage`. Language reaches
   it only via `postMessage({type:"set-lang", lang})`, sent on load *and* on every change.
 - **`CRM_API_URL` / `INTERNAL_API_TOKEN` are server-only** (no `NEXT_PUBLIC_`) and mandatory for
-  referrals. Missing → `/r/[code]` silently renders the generic page and `/api/r/start-whatsapp`
-  500s. `CRM_API_URL` takes **no trailing slash**.
+  referrals. Missing → `/r/[code]` silently renders the generic page (its WhatsApp button falls back
+  to our number with `[REF:<code>]`). `CRM_API_URL` takes **no trailing slash**.
 - **The KV click outbox has no consumer.** Comments in `app/r/[code]/page.tsx` reference
   `reconcile-clicks` / `reconcile-partners` jobs that **don't exist**. Failed click posts sit in KV
   until the 30d TTL expires. See [docs/referrals.md](docs/referrals.md).
