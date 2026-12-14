@@ -12,83 +12,10 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { translations, type Lang } from "@/lib/translations"
+import Image from "next/image"
+import type { Lang } from "@/lib/translations"
 import { MessageCircle, Globe } from "lucide-react"
-
-type PartnerData = {
-  code: string
-  name: string
-  headline: string | null
-  active: boolean
-}
-
-const COPY: Record<Lang, {
-  defaultHeadline: (name: string) => string
-  blurb: string
-  whatsappCta: string
-  webchatCta: string
-  modalTitle: string
-  modalDescription: string
-  phoneLabel: string
-  phonePlaceholder: string
-  nameLabel: string
-  namePlaceholder: string
-  continueBtn: string
-  loadingBtn: string
-  errorMsg: string
-}> = {
-  en: {
-    defaultHeadline: (name) => `Welcome — guest of ${name}`,
-    blurb:
-      "Concierge handles MercadoLibre, local stores, food delivery, and reservations for you in Buenos Aires. Pick how you want to talk to us:",
-    whatsappCta: "Continue on WhatsApp",
-    webchatCta: "Continue on web chat",
-    modalTitle: "What's your WhatsApp number?",
-    modalDescription:
-      "We'll create your contact and open WhatsApp with a pre-filled message.",
-    phoneLabel: "WhatsApp number (with country code)",
-    phonePlaceholder: "+1 555 123 4567",
-    nameLabel: "Your first name (optional)",
-    namePlaceholder: "Jane",
-    continueBtn: "Continue to WhatsApp",
-    loadingBtn: "Connecting...",
-    errorMsg: "Couldn't connect. Try again in a moment.",
-  },
-  es: {
-    defaultHeadline: (name) => `Bienvenido — huésped de ${name}`,
-    blurb:
-      "Concierge te ayuda con MercadoLibre, tiendas locales, delivery de comida y reservas en Buenos Aires. Elegí cómo querés hablar con nosotros:",
-    whatsappCta: "Seguir por WhatsApp",
-    webchatCta: "Seguir por chat web",
-    modalTitle: "¿Cuál es tu número de WhatsApp?",
-    modalDescription:
-      "Creamos tu contacto y abrimos WhatsApp con un mensaje pre-escrito.",
-    phoneLabel: "Número de WhatsApp (con código de país)",
-    phonePlaceholder: "+54 9 11 1234 5678",
-    nameLabel: "Tu nombre (opcional)",
-    namePlaceholder: "Juan",
-    continueBtn: "Continuar a WhatsApp",
-    loadingBtn: "Conectando...",
-    errorMsg: "No pudimos conectar. Intentá de nuevo en un momento.",
-  },
-  pt: {
-    defaultHeadline: (name) => `Bem-vindo — hóspede do ${name}`,
-    blurb:
-      "Concierge ajuda você com MercadoLibre, lojas locais, delivery e reservas em Buenos Aires. Escolha como quer falar com a gente:",
-    whatsappCta: "Continuar no WhatsApp",
-    webchatCta: "Continuar no chat web",
-    modalTitle: "Qual é o seu número de WhatsApp?",
-    modalDescription:
-      "Criamos seu contato e abrimos o WhatsApp com uma mensagem pré-escrita.",
-    phoneLabel: "Número de WhatsApp (com código do país)",
-    phonePlaceholder: "+55 11 91234 5678",
-    nameLabel: "Seu primeiro nome (opcional)",
-    namePlaceholder: "João",
-    continueBtn: "Continuar para o WhatsApp",
-    loadingBtn: "Conectando...",
-    errorMsg: "Não conseguimos conectar. Tente novamente em instantes.",
-  },
-}
+import { COPY, referralHeadline, type PartnerData } from "./copy"
 
 function detectLang(): Lang {
   if (typeof window === "undefined") return "en"
@@ -124,7 +51,12 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
   }
 
   const t = COPY[lang]
-  const headline = partner.headline ?? t.defaultHeadline(partner.name)
+  const headline = referralHeadline(lang, partner)
+
+  // The tab title follows the switcher too (the server sets the English one for link previews).
+  useEffect(() => {
+    document.title = headline
+  }, [headline])
 
   async function handleWhatsAppSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -155,9 +87,15 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
   }
 
   return (
-    <main className="relative min-h-dvh flex flex-col items-center justify-center px-6 py-12 bg-background text-foreground">
+    <main className="relative min-h-dvh overflow-clip flex flex-col items-center justify-center px-6 py-12 bg-background text-foreground">
+      {/* The landing hero backdrop (app/page.tsx), a touch darker: the CTAs sit over the Obelisco. */}
+      <div aria-hidden className="absolute inset-0 z-0 pointer-events-none">
+        <Image src="/buenos-aires-obelisco-night.jpg" alt="" fill priority className="object-cover" sizes="100vw" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/55 to-background" />
+      </div>
+
       {/* Language selector — manual override of the auto-detected language */}
-      <div className="absolute top-4 right-4 flex items-center gap-2">
+      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
         {(["en", "es", "pt"] as Lang[]).map((l, i) => (
           <span key={l} className="flex items-center">
             {i > 0 && <span className="mr-2 text-border">|</span>}
@@ -176,7 +114,7 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
         ))}
       </div>
 
-      <div className="w-full max-w-xl flex flex-col items-center text-center gap-8">
+      <div className="relative z-10 w-full max-w-xl flex flex-col items-center text-center gap-8">
         <div className="space-y-3">
           <p className="text-[#D4A574] uppercase tracking-widest text-sm font-semibold">
             Concierge · Buenos Aires

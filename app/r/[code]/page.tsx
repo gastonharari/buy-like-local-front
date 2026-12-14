@@ -1,18 +1,13 @@
+import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { after } from "next/server"
+import { cache } from "react"
 import { ReferralLanding } from "./referral-landing"
+import { EN_SUMMARY, referralHeadline, type PartnerData } from "./copy"
 import { kvEnabled, kvGet, kvSet } from "@/lib/kv"
 
 export const dynamic = "force-dynamic"
 export const revalidate = 0
-
-type PartnerData = {
-  code: string
-  name: string
-  headline: string | null
-  message_template?: string | null
-  active: boolean
-}
 
 const CLICK_TTL_SECONDS = 60 * 60 * 24 * 30 // 30 days
 
@@ -39,7 +34,8 @@ async function fetchPartnerFromCRM(code: string): Promise<PartnerData | null> {
   }
 }
 
-async function fetchPartner(code: string): Promise<PartnerData | null> {
+// cache(): generateMetadata and the page share one KV/CRM read per request.
+const fetchPartner = cache(async function fetchPartner(code: string): Promise<PartnerData | null> {
   // KV-first read at the edge — falls back to CRM if the integration is unconfigured
   // or the partner hasn't been mirrored yet (the daily reconcile-partners job could
   // backfill, but the CRM fallback already covers the gap).
@@ -52,7 +48,7 @@ async function fetchPartner(code: string): Promise<PartnerData | null> {
     }
   }
   return fetchPartnerFromCRM(code)
-}
+})
 
 async function postClickToCRM(record: {
   id: string
@@ -150,6 +146,48 @@ async function logClick(code: string, h: Headers): Promise<void> {
         console.error("[r/[code]] kv error-flag write failed:", err2)
       }
     }
+  }
+}
+
+// Link previews (WhatsApp, iMessage, Slack…) show the partner's headline. Crawlers send no
+// language, so this is the English one; the page itself switches language client-side.
+// Unknown code / CRM down → {} and the root layout's generic preview applies.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ code: string }>
+}): Promise<Metadata> {
+  const { code } = await params
+  const partner = await fetchPartner(code)
+  if (!partner) return {}
+
+  const title = referralHeadline("en", partner)
+  const description = EN_SUMMARY
+  const url = `/r/${encodeURIComponent(code)}`
+  const image = {
+    url: "/buenos-aires-obelisco-night.jpg",
+    width: 1200,
+    height: 630,
+    alt: "Concierge — Your local concierge in Buenos Aires",
+  }
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: "Concierge",
+      locale: "en_US",
+      type: "website",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image.url],
+    },
   }
 }
 

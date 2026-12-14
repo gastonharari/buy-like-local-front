@@ -1,5 +1,6 @@
-// Stand-in for the CRM's GET /api/internal/tracking/:token during e2e (the landing's CI has no
-// CRM). Started by playwright.config.ts as a second webServer; the Next dev server gets
+// Stand-in for the CRM during e2e (the landing's CI has no CRM): GET /api/internal/tracking/:token,
+// plus GET /api/internal/partners/by-code/:code and POST /api/internal/clicks for /r/[code].
+// Started by playwright.config.ts as a second webServer; the Next dev server gets
 // CRM_API_URL pointing here. Fixture tokens are exported for the specs via e2e/tracking-fixtures.ts.
 import { createServer } from 'node:http';
 
@@ -65,12 +66,34 @@ const FIXTURES = {
 // The CRM is down for this one.
 const OUTAGE = '55555555-5555-4555-8555-555555555555';
 
+// Referral partners, shaped like the CRM's get_partner_public response.
+const PARTNERS = {
+  'e2e-max': {
+    code: 'e2e-max', name: 'Max (@e2e.max)', active: true, discount_pct: 15,
+    headline: "Welcome! Max's followers get 15% off our service fee",
+  },
+  // No headline, no discount: the generic "guest of" headline in every language.
+  'e2e-hotel': { code: 'e2e-hotel', name: 'Hotel E2E', active: true, headline: null, discount_pct: null },
+};
+
 createServer((req, res) => {
   const send = (status, body) => {
     res.writeHead(status, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(body));
   };
   if (req.url === '/health') return send(200, { status: 'ok' });
+  if (req.url?.startsWith('/api/internal/') && req.headers['x-internal-token'] !== TOKEN) {
+    return send(401, { error: 'unauthorized' });
+  }
+  if (req.method === 'POST' && req.url === '/api/internal/clicks') {
+    req.resume();
+    return send(201, { ok: true });
+  }
+  const pm = req.url?.match(/^\/api\/internal\/partners\/by-code\/([^/?]+)$/);
+  if (pm) {
+    const p = PARTNERS[decodeURIComponent(pm[1])];
+    return p ? send(200, p) : send(404, { error: 'partner not found' });
+  }
   const m = req.url?.match(/^\/api\/internal\/tracking\/([^/?]+)$/);
   if (!m) return send(404, { error: 'not found' });
   if (req.headers['x-internal-token'] !== TOKEN) return send(401, { error: 'unauthorized' });

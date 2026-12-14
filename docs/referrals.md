@@ -14,7 +14,7 @@ All server-to-server, authenticated with `X-Internal-Token: $INTERNAL_API_TOKEN`
 
 | From | To | For |
 |---|---|---|
-| `app/r/[code]/page.tsx` | `GET /api/internal/partners/by-code/:code` | render the partner's name and headline |
+| `app/r/[code]/page.tsx` | `GET /api/internal/partners/by-code/:code` | render the partner's name, headline and discount, and the link preview |
 | `app/r/[code]/page.tsx` | `POST /api/internal/clicks` | log the click |
 | `app/api/r/start-whatsapp/route.ts` | `POST /api/internal/users/from-referral` | create + attribute the user, get a `wa.me` URL |
 
@@ -44,6 +44,38 @@ landing rather than a 404. A partner should never be able to break the page by m
 a flyer.
 
 Click logging goes through `after()` from `next/server`, so it never blocks the response.
+`fetchPartner` is wrapped in React `cache()`, so `generateMetadata` and the page share one read.
+
+## Headline and link preview
+
+Copy lives in `app/r/[code]/copy.ts` (a plain module, so the server page and the client component
+use the same strings). The CRM has **one** free-text `headline`, written in English. The page picks
+the headline per language with `referralHeadline(lang, partner)`:
+
+| Language | Headline |
+|---|---|
+| EN | the CRM `headline`; without one, built like ES/PT |
+| ES / PT (and EN without a `headline`) | with `discount_pct`: *¡Bienvenido! Venís de parte de {name}: {pct}% de descuento en nuestra comisión* / *Bem-vindo! Você veio por indicação de {name}: {pct}% de desconto na nossa taxa de serviço* / *Welcome! {name} sent you: {pct}% off our service fee*. Without it: *Bienvenido — huésped de {name}* (and the EN/PT equivalents). |
+
+`{name}` is the partner name without a trailing parenthetical (`Max (@aussiefounder.ba)` → `Max`).
+So an EN headline that says something other than the discount does not carry over to ES/PT — keep
+the CRM headline about the discount, or the languages drift. The browser tab title follows the
+language switcher.
+
+**Link preview.** `generateMetadata` sets `og:title` / `twitter:title` (and `<title>`) to the
+**English** headline, `og:description` to the EN summary (*MercadoLibre, local stores, and
+reservations* — no food delivery, it's out of scope in `BRAND.md`), `og:url` to `/r/<code>` and the
+Obelisco image. Crawlers send no language, hence EN. Next 15.5 streams metadata to browsers but
+blocks it into `<head>` for bots on its `HTML_LIMITED_BOT_UA_RE` list, which includes `WhatsApp`.
+Unknown code or CRM down → `{}`, so the root layout's generic preview applies (never a "guest of
+Concierge" title). WhatsApp caches previews per URL: after changing a headline, test in a chat that
+never had the link, or add `?v=2`.
+
+Check it in prod (Vercel bot protection may treat a datacenter IP differently than WhatsApp's):
+
+```bash
+curl -sA "WhatsApp/2.23.20.0 A" https://www.concierge.com.ar/r/<code> | grep -o '<meta property="og:title"[^>]*>'
+```
 
 ## The click outbox
 
@@ -110,10 +142,13 @@ user record. Both converge in the CRM's discount resolver.
 
 ## Testing
 
-`e2e/landing-smoke.spec.ts` in this repo. The referral flow's real coverage lives in the CRM's
-`frontend/e2e/api/referrals.spec.ts` and `log-clicks.spec.ts`, which exercise the internal
-endpoints directly.
+`e2e/referral.spec.ts` covers the page: the WhatsApp-UA link preview, the generic preview for an
+unknown code, the headline and tab title per language, no food delivery in any language, and the
+backdrop. Partners come from `e2e/mock-crm.mjs` (`PARTNERS`: `e2e-max` with headline + 15%,
+`e2e-hotel` with neither), which also answers `POST /api/internal/clicks`. `npm run test:e2e`
+boots it; locally, pass `E2E_PORT` / `E2E_MOCK_CRM_PORT` so Playwright doesn't reuse a `:3001`
+dev server started without `CRM_API_URL`.
 
-There is **no local mock for the CRM** — `/r/[code]` against a local dev server with no
-`CRM_API_URL` renders the generic fallback. That's correct behaviour, but it means the partner
-path can't be exercised locally without pointing at a real backend.
+The WhatsApp handoff (`/api/r/start-whatsapp`) is still not mocked. The referral flow's CRM-side
+coverage lives in the CRM's `frontend/e2e/api/referrals.spec.ts` and `log-clicks.spec.ts`, which
+exercise the internal endpoints directly.
