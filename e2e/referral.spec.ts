@@ -99,7 +99,7 @@ for (const code of ['e2e-hotel', 'no-such-partner']) {
 
 const MOCK_CRM = `http://localhost:${process.env.E2E_MOCK_CRM_PORT ?? 3998}`;
 
-test('tapping the WhatsApp button fires the Meta Pixel Lead event and logs the tap', async ({ page, request }) => {
+test('tapping the WhatsApp button fires the Meta Pixel Contact event and logs both taps', async ({ page, request }) => {
   // Record fbq calls (the Pixel snippet keeps an existing fbq) and stop the click before it leaves
   // for wa.me, so the record is still there to read. A capture listener's preventDefault doesn't
   // stop React's onClick.
@@ -119,7 +119,11 @@ test('tapping the WhatsApp button fires the Meta Pixel Lead event and logs the t
   await page.getByRole('link', { name: 'Continue on WhatsApp' }).click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __fbq: unknown[][] }).__fbq))
-    .toContainEqual(['track', 'Lead']);
+    .toContainEqual(['track', 'Contact', expect.anything(), { eventID: expect.any(String) }]);
+  // Never Lead: the browser can't know a message was sent; the CRM sends the Lead.
+  expect(
+    (await page.evaluate(() => (window as unknown as { __fbq: unknown[][] }).__fbq)).some((c) => c[1] === 'Lead'),
+  ).toBe(false);
 
   // The tap reaches the CRM as a WHATSAPP_TAP click, id and time stamped by the landing's server.
   await expect
@@ -128,6 +132,14 @@ test('tapping the WhatsApp button fires the Meta Pixel Lead event and logs the t
       return clicks.find((c) => c.code === 'e2e-max' && c.kind === 'WHATSAPP_TAP') ?? null;
     })
     .toMatchObject({ code: 'e2e-max', kind: 'WHATSAPP_TAP', id: expect.any(String), clicked_at: expect.any(String) });
+
+  // And as a site tap, for the Meta Lead.
+  await expect
+    .poll(async () => {
+      const taps = (await (await request.get(`${MOCK_CRM}/__test/site-taps`)).json()) as Record<string, unknown>[];
+      return taps.find((t) => t.location === 'referral' && String(t.page_url).includes('/r/e2e-max')) ?? null;
+    })
+    .toMatchObject({ id: expect.any(String), tapped_at: expect.any(String) });
 });
 
 test('POST /api/r/tap: a code → 204; no code or a bad body → 400', async ({ request }) => {
