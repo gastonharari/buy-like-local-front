@@ -84,6 +84,37 @@ validation, length limits and idempotency are enough for now.
 The CRM endpoint ships in a `concierge-crm` PR (session 0). Until it is deployed, the proxy gets a
 CRM `404`/`5xx` and buttons fall back to `(ref GS)` — nothing breaks.
 
+## Site taps — attribution without a ref
+
+Most visitors get no ref (no utm, no click id), and anyone can delete one before sending. For those
+the CRM matches by time: **every** WhatsApp tap is logged, and the next WhatsApp conversation that
+opens within 10 minutes claims it. The CRM then sends Meta a Conversions API **Lead** with this
+tap's cookies. CRM side: `docs/traffic-sources.md`, "Site taps and the Meta Lead".
+
+```
+landing (any page)          components/attribution-capture.tsx → captureVisit()   lib/site-tap.ts
+  │                            localStorage "concierge-visit" {landing_url, external referrer,
+  │                            utm_*, fbclid, fbclid_at}  90 days; utm/fbclid replaces it
+WhatsApp tap → trackEvent("whatsapp_click", {location})   lib/analytics.ts
+  │ logSiteTap(location)
+  │   fbq('track','Contact', {content_name:'whatsapp', content_category:location}, {eventID: <uuid>})
+  │   sendBeacon /api/wa-tap {id: <same uuid>, location, page_url, referrer, landing_url, utm_*,
+  │                           fbp (cookie _fbp), fbc (cookie _fbc, else built from the fbclid)}
+  ▼
+POST /api/wa-tap (app/api/wa-tap/route.ts)   + ip, user agent, tapped_at (server time)
+  ▼
+POST {CRM_API_URL}/api/internal/site-taps    X-Internal-Token, 3 s timeout
+```
+
+- **The pixel fires `Contact`, never `Lead`.** The browser only knows of a tap; the `Lead` comes
+  from the CRM once a message actually arrives, so Meta's Lead count is real conversations. Its
+  `eventID` is the tap id, which is also the CAPI `event_id` of the Lead when the tap is matched.
+- **Never blocks the link**: no await, every step wrapped. The beacon survives leaving for `wa.me`.
+- **`/r/[code]`** logs both: its own partner tap (`/api/r/tap`) and a site tap with
+  `location: "referral"`.
+- The route answers `204`; `400` without a UUID `id` or a JSON body; `500` without
+  `CRM_API_URL`/`INTERNAL_API_TOKEN`; `502` when the CRM fails. No new env vars.
+
 ## Where the buttons are
 
 - Guide and FAQ pages: `components/whatsapp-button.tsx` (`WhatsAppButton`, message per page in
@@ -94,9 +125,14 @@ CRM `404`/`5xx` and buttons fall back to `(ref GS)` — nothing breaks.
   `components/ads/*` (render targets for ad creatives, not live pages).
 
 Every tap fires GA4 `whatsapp_click`; `lib/analytics.ts` also reports it to Google Ads and the
-ChatGPT Ads pixel — see [operations.md](operations.md#ad-tags).
+ChatGPT Ads pixel — see [operations.md](operations.md#ad-tags) — and logs the site tap (Meta Pixel
+`Contact` + `/api/wa-tap`, above).
 
 ## Testing
+
+- `e2e/site-tap.spec.ts` — the Contact's `eventID` equals the tap id the CRM gets, with `_fbp`,
+  the `fbclid`-built `_fbc`, utm and landing; `/api/wa-tap` statuses; the pure visit/fbc rules.
+  `e2e/mock-crm.mjs` records what reached `/api/internal/site-taps` (`GET /__test/site-taps`).
 
 - `e2e/wa-ref.spec.ts` — hermetic: answers `/api/clicks` with `page.route`, so it needs neither the
   CRM nor env vars. Covers the code, the CRM-down fallback and retry, same/different click ids,

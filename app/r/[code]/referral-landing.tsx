@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import Image from "next/image"
 import type { Lang } from "@/lib/translations"
 import { MessageCircle, Globe } from "lucide-react"
+import { logSiteTap } from "@/lib/site-tap"
 import { COPY, referralHeadline, referralWhatsAppURL, type PartnerData } from "./copy"
 
 function detectLang(): Lang {
@@ -59,11 +60,12 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
   // what attributes the guest to the partner when they send it (CRM docs/referrals.md).
   const whatsappHref = referralWhatsAppURL(partner)
 
-  // Tapping WhatsApp fires the Pixel Lead and logs the tap for the CRM: a guest who deletes the
-  // [REF:CODE] before sending still gets the partner if they write within 5 minutes (CRM
-  // docs/referrals.md, "The tap window"). A beacon, so leaving for wa.me doesn't cancel it.
+  // Tapping WhatsApp logs the tap twice, both as beacons so leaving for wa.me doesn't cancel them:
+  // the partner tap (a guest who deletes the [REF:CODE] before sending still gets the partner if
+  // they write within 5 minutes — CRM docs/referrals.md, "The tap window"), and the site tap, which
+  // fires the Pixel Contact and gives the CRM what it needs to send Meta the Lead (lib/site-tap.ts).
   function onWhatsAppTap() {
-    ;(window as any).fbq?.("track", "Lead")
+    logSiteTap("referral")
     logWhatsAppTap(partner.code)
   }
 

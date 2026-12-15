@@ -96,7 +96,9 @@ It's a no-op when `window.gtag` is absent, so it's safe to call before consent o
 Events currently fired: `section_view` per landing section, scroll-depth thresholds, `faq_expand`
 (with the question truncated to 100 chars), `cookie_consent` (`accept`/`decline`),
 `whatsapp_click` (`location`, and `ref` on the guide pages) on every WhatsApp button, and
-`fbq('track','Lead')` on the landing's hero and final-CTA WhatsApp buttons.
+`fbq('track','Contact', …, {eventID})` on every WhatsApp tap (with the site tap beacon — see
+[whatsapp-ref.md](whatsapp-ref.md#site-taps--attribution-without-a-ref)). The Meta `Lead` is no
+longer fired by the browser: the CRM sends it by Conversions API when the message arrives.
 
 ### Ad tags
 

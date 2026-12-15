@@ -119,7 +119,7 @@ with no KV at all, and every call site checks `kvEnabled()` before relying on a 
 `by-code` returned: our number with the partner's prefilled message, which always ends in
 `[REF:CODE]`. When the guest sends it, the CRM reads that marker on the first message, attributes
 the guest to the partner and records the conversion. The template is chosen **CRM-side** — see its
-`docs/referrals.md`. Tapping the button fires the Meta Pixel `Lead` event and logs the tap (below).
+`docs/referrals.md`. Tapping the button fires the Meta Pixel `Contact` event (with the site tap, see [whatsapp-ref.md](whatsapp-ref.md#site-taps--attribution-without-a-ref)) and logs the partner tap (below).
 
 ```
 /r/CODE render ─ GET by-code ─► wa_url
@@ -156,7 +156,7 @@ user record. Both converge in the CRM's discount resolver.
 `e2e/referral.spec.ts` covers the page: the WhatsApp-UA link preview, the generic preview for an
 unknown code, the headline and tab title per language, no food delivery in any language, the
 backdrop, and the WhatsApp button (the CRM's `wa_url`, no phone field; the `[REF:<code>]` fallback
-without one; the Pixel `Lead` and a `WHATSAPP_TAP` click reaching the CRM on tap; `/api/r/tap`'s
+without one; the Pixel `Contact` (never `Lead`), a `WHATSAPP_TAP` click and a site tap reaching the CRM on tap; `/api/r/tap`'s
 `204`/`400`s). Partners come from `e2e/mock-crm.mjs` (`PARTNERS`: `e2e-max` with headline, 15% and a
 `wa_url`, `e2e-hotel` with none of them), which also answers `POST /api/internal/clicks` and lists
 what it received at `GET /__test/clicks`. `npm run test:e2e`
