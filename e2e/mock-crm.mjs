@@ -1,5 +1,6 @@
 // Stand-in for the CRM during e2e (the landing's CI has no CRM): GET /api/internal/tracking/:token,
-// plus GET /api/internal/partners/by-code/:code and POST /api/internal/clicks for /r/[code].
+// plus GET /api/internal/partners/by-code/:code and POST /api/internal/clicks for /r/[code]
+// (GET /__test/clicks lists what it received).
 // Started by playwright.config.ts as a second webServer; the Next dev server gets
 // CRM_API_URL pointing here. Fixture tokens are exported for the specs via e2e/tracking-fixtures.ts.
 import { createServer } from 'node:http';
@@ -79,6 +80,9 @@ const PARTNERS = {
   'e2e-hotel': { code: 'e2e-hotel', name: 'Hotel E2E', active: true, headline: null, discount_pct: null },
 };
 
+// Every body POSTed to /api/internal/clicks (page views and WhatsApp taps).
+const CLICKS = [];
+
 createServer((req, res) => {
   const send = (status, body) => {
     res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -88,9 +92,20 @@ createServer((req, res) => {
   if (req.url?.startsWith('/api/internal/') && req.headers['x-internal-token'] !== TOKEN) {
     return send(401, { error: 'unauthorized' });
   }
+  // Test-only: what /api/internal/clicks received, so a spec can check the landing's tap.
+  if (req.method === 'GET' && req.url === '/__test/clicks') return send(200, CLICKS);
   if (req.method === 'POST' && req.url === '/api/internal/clicks') {
-    req.resume();
-    return send(201, { ok: true });
+    let raw = '';
+    req.on('data', (c) => (raw += c));
+    req.on('end', () => {
+      try {
+        CLICKS.push(JSON.parse(raw));
+      } catch {
+        // not JSON: ignore, like before
+      }
+      send(201, { ok: true });
+    });
+    return;
   }
   const pm = req.url?.match(/^\/api\/internal\/partners\/by-code\/([^/?]+)$/);
   if (pm) {

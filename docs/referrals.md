@@ -15,7 +15,8 @@ Both server-to-server, authenticated with `X-Internal-Token: $INTERNAL_API_TOKEN
 | From | To | For |
 |---|---|---|
 | `app/r/[code]/page.tsx` | `GET /api/internal/partners/by-code/:code` | render the partner's name, headline and discount, the link preview, and the WhatsApp button's `wa_url` |
-| `app/r/[code]/page.tsx` | `POST /api/internal/clicks` | log the click |
+| `app/r/[code]/page.tsx` | `POST /api/internal/clicks` | log the click (a page view) |
+| `app/api/r/tap/route.ts` | `POST /api/internal/clicks` with `kind: "WHATSAPP_TAP"` | log a tap on the WhatsApp button, for the CRM's tap window |
 
 Not to be confused with `POST /api/clicks` → `/api/internal/ad-clicks`: that one is for paid ad
 clicks and the WhatsApp ref ([whatsapp-ref.md](whatsapp-ref.md)), not partner referrals.
@@ -118,7 +119,7 @@ with no KV at all, and every call site checks `kvEnabled()` before relying on a 
 `by-code` returned: our number with the partner's prefilled message, which always ends in
 `[REF:CODE]`. When the guest sends it, the CRM reads that marker on the first message, attributes
 the guest to the partner and records the conversion. The template is chosen **CRM-side** — see its
-`docs/referrals.md`. Tapping the button fires the Meta Pixel `Lead` event, as the form's submit did.
+`docs/referrals.md`. Tapping the button fires the Meta Pixel `Lead` event and logs the tap (below).
 
 ```
 /r/CODE render ─ GET by-code ─► wa_url
@@ -131,10 +132,18 @@ code), `referralWhatsAppURL` in `app/r/[code]/copy.ts` falls back to
 `https://wa.me/<WA_NUMBER>?text=Hola! [REF:<code>]`, so a CRM blip doesn't cost the partner the
 guest. The CRM ignores a code it doesn't know.
 
-What the form used to add, and is gone: a lead for a guest who opened WhatsApp but never wrote (a
-CRM conversion now means "sent the message"), and a phone-based match for a guest who deletes the
-`[REF:CODE]` before sending — that guest is not attributed. The CRM's `POST
-/api/internal/users/from-referral` stays only until no landing build calls it.
+**The tap, for a guest who deletes the code.** The button's click handler also sends
+`navigator.sendBeacon("/api/r/tap", {code})` (a `fetch` with `keepalive` where beacons aren't
+available), never awaited, so it survives the jump to `wa.me`. `app/api/r/tap/route.ts` stamps an id
+and the time server-side and forwards it to the CRM as a referral click of kind `WHATSAPP_TAP`. When a
+traveler with no partner opens a WhatsApp conversation within **5 minutes** and their message has no
+`[REF:CODE]`, the CRM gives them the partner of the most recent tap, once per tap ("The tap window" in
+the CRM's `docs/referrals.md`). Link previews and bots only load the page, so they never make a tap.
+The route answers `204`, `400` for a missing or over-64-character code, `500`/`502` when the CRM is
+unconfigured or failing — the button ignores all of it.
+
+It's a guess by timing: two guests from different partners writing within the same 5 minutes can
+swap partners. The route is public, so taps can be scripted.
 
 ## Web-chat attribution
 
@@ -147,11 +156,13 @@ user record. Both converge in the CRM's discount resolver.
 `e2e/referral.spec.ts` covers the page: the WhatsApp-UA link preview, the generic preview for an
 unknown code, the headline and tab title per language, no food delivery in any language, the
 backdrop, and the WhatsApp button (the CRM's `wa_url`, no phone field; the `[REF:<code>]` fallback
-without one; the Pixel `Lead` on tap). Partners come from `e2e/mock-crm.mjs` (`PARTNERS`: `e2e-max`
-with headline, 15% and a `wa_url`, `e2e-hotel` with none of them), which also answers
-`POST /api/internal/clicks`. `npm run test:e2e`
+without one; the Pixel `Lead` and a `WHATSAPP_TAP` click reaching the CRM on tap; `/api/r/tap`'s
+`204`/`400`s). Partners come from `e2e/mock-crm.mjs` (`PARTNERS`: `e2e-max` with headline, 15% and a
+`wa_url`, `e2e-hotel` with none of them), which also answers `POST /api/internal/clicks` and lists
+what it received at `GET /__test/clicks`. `npm run test:e2e`
 boots it; locally, pass `E2E_PORT` / `E2E_MOCK_CRM_PORT` so Playwright doesn't reuse a `:3001`
 dev server started without `CRM_API_URL`.
 
-The CRM side (`wa_url`, attribution by `[REF:CODE]`, one conversion) is covered in the CRM's
-`frontend/e2e/api/referrals.spec.ts` and `whatsapp.spec.ts`, which exercise the endpoints directly.
+The CRM side (`wa_url`, attribution by `[REF:CODE]` or a tap, one conversion) is covered in the
+CRM's `frontend/e2e/api/referrals.spec.ts`, `log-clicks.spec.ts` and `whatsapp.spec.ts`, which
+exercise the endpoints directly.

@@ -17,6 +17,18 @@ function detectLang(): Lang {
   return "en"
 }
 
+function logWhatsAppTap(code: string) {
+  const body = JSON.stringify({ code })
+  try {
+    if (navigator.sendBeacon?.("/api/r/tap", new Blob([body], { type: "application/json" }))) return
+  } catch {
+    // fall through to fetch
+  }
+  fetch("/api/r/tap", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } }).catch(
+    () => {},
+  )
+}
+
 const CHAT_BASE_URL = process.env.NEXT_PUBLIC_CHAT_URL ?? "https://concierge-crm.vercel.app/chat"
 
 export function ReferralLanding({ partner }: { partner: PartnerData }) {
@@ -47,8 +59,12 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
   // what attributes the guest to the partner when they send it (CRM docs/referrals.md).
   const whatsappHref = referralWhatsAppURL(partner)
 
-  function trackLead() {
+  // Tapping WhatsApp fires the Pixel Lead and logs the tap for the CRM: a guest who deletes the
+  // [REF:CODE] before sending still gets the partner if they write within 5 minutes (CRM
+  // docs/referrals.md, "The tap window"). A beacon, so leaving for wa.me doesn't cancel it.
+  function onWhatsAppTap() {
     ;(window as any).fbq?.("track", "Lead")
+    logWhatsAppTap(partner.code)
   }
 
   function handleWebChat() {
@@ -102,7 +118,7 @@ export function ReferralLanding({ partner }: { partner: PartnerData }) {
             className="w-full text-base font-semibold"
             style={{ backgroundColor: "#25D366", color: "white" }}
           >
-            <a href={whatsappHref} onClick={trackLead}>
+            <a href={whatsappHref} onClick={onWhatsAppTap}>
               <MessageCircle className="mr-2 h-5 w-5" />
               {t.whatsappCta}
             </a>

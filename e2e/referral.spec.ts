@@ -97,7 +97,9 @@ for (const code of ['e2e-hotel', 'no-such-partner']) {
   });
 }
 
-test('tapping the WhatsApp button fires the Meta Pixel Lead event', async ({ page }) => {
+const MOCK_CRM = `http://localhost:${process.env.E2E_MOCK_CRM_PORT ?? 3998}`;
+
+test('tapping the WhatsApp button fires the Meta Pixel Lead event and logs the tap', async ({ page, request }) => {
   // Record fbq calls (the Pixel snippet keeps an existing fbq) and stop the click before it leaves
   // for wa.me, so the record is still there to read. A capture listener's preventDefault doesn't
   // stop React's onClick.
@@ -118,4 +120,19 @@ test('tapping the WhatsApp button fires the Meta Pixel Lead event', async ({ pag
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { __fbq: unknown[][] }).__fbq))
     .toContainEqual(['track', 'Lead']);
+
+  // The tap reaches the CRM as a WHATSAPP_TAP click, id and time stamped by the landing's server.
+  await expect
+    .poll(async () => {
+      const clicks = (await (await request.get(`${MOCK_CRM}/__test/clicks`)).json()) as Record<string, unknown>[];
+      return clicks.find((c) => c.code === 'e2e-max' && c.kind === 'WHATSAPP_TAP') ?? null;
+    })
+    .toMatchObject({ code: 'e2e-max', kind: 'WHATSAPP_TAP', id: expect.any(String), clicked_at: expect.any(String) });
+});
+
+test('POST /api/r/tap: a code → 204; no code or a bad body → 400', async ({ request }) => {
+  expect((await request.post('/api/r/tap', { data: { code: 'e2e-hotel' } })).status()).toBe(204);
+  expect((await request.post('/api/r/tap', { data: {} })).status()).toBe(400);
+  expect((await request.post('/api/r/tap', { data: 'not json', headers: { 'Content-Type': 'text/plain' } })).status()).toBe(400);
+  expect((await request.post('/api/r/tap', { data: { code: 'x'.repeat(65) } })).status()).toBe(400);
 });
