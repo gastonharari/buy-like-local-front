@@ -47,6 +47,7 @@ npx playwright test    # e2e/landing-smoke.spec.ts
 |---|---|
 | `/` | the landing — hero, how it works, services, testimonials, about, FAQ, final CTA |
 | `/r/[code]` | partner referral landing, co-branded, logs the click and hands off to WhatsApp |
+| `/api/r/tap` | logs a tap on the referral WhatsApp button for the CRM's 5-minute tap window |
 | `/payment-success` | where PayPal returns the traveler after paying |
 | `/privacy` | privacy policy (English) — Meta App Review's Privacy Policy URL; `#data-deletion` is the Data Deletion URL |
 

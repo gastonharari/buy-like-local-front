@@ -20,6 +20,7 @@ Next.js 15 App Router. Always dark, no theme toggle.
 | `/en/ticketek-passline-without-dni`, `/pt/ticketek-passline-sem-dni`, `/es/ticketek-passline-sin-dni` | static server page | guide: show tickets without a DNI |
 | `/en/faq`, `/pt/faq`, `/es/faq` | static server page | FAQ hubs, 11 questions each, with FAQPage JSON-LD |
 | `/api/clicks` | route handler, `runtime: nodejs` | paid-click code proxy into the CRM (`/api/internal/ad-clicks`). See [whatsapp-ref.md](whatsapp-ref.md). |
+| `/api/r/tap` | route handler, `runtime: nodejs` | logs a tap on the referral landing's WhatsApp button as a CRM click of kind `WHATSAPP_TAP` (the CRM's 5-minute tap window). See [referrals.md](referrals.md#the-whatsapp-handoff). |
 | `/robots.txt`, `/sitemap.xml` | `app/robots.ts`, `app/sitemap.ts` | crawler rules and the page list. See [operations.md](operations.md#seo). |
 
 `/r/[code]` sets `dynamic = "force-dynamic"` and `revalidate = 0` deliberately — the page must
