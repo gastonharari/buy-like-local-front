@@ -29,6 +29,9 @@ const GUIDES = [
   '/en/ticketek-passline-without-dni',
   '/pt/ticketek-passline-sem-dni',
   '/es/ticketek-passline-sin-dni',
+  '/en/send-a-gift-in-buenos-aires',
+  '/pt/presente-para-alguem-em-buenos-aires',
+  '/es/regalo-para-alguien-en-buenos-aires',
 ];
 const POOLS = { en: FAQ_EN, pt: FAQ_PT, es: FAQ_ES };
 
