@@ -76,6 +76,7 @@ disastrous.
 | Component | Notes |
 |---|---|
 | `chat-widget.tsx` | floating chat bubble → iframe to the CRM. See below. |
+| `guide/chat-button.tsx` | the guides' "No WhatsApp? Chat here" button: sets the page language, then opens the widget |
 | `cookie-banner.tsx` | consent; drives GA4 consent mode. See [operations.md](operations.md). |
 | `prevent-pull-to-refresh.tsx` | suppresses the mobile pull-to-refresh gesture |
 | `theme-provider.tsx` | present, but the site is always dark — no toggle is exposed |
@@ -193,6 +194,13 @@ caps at 32px high, so logo + `EN | ES | PT` + button fit in 320px. With the full
 the header was 411px wide and mobile browsers zoomed the whole page out. When checking this, compare
 `scrollWidth` with the *device* width: on a mobile viewport `innerWidth` grows with the content, so
 `scrollWidth > innerWidth` never fires.
+
+**Web chat on the guides**: the hero and the final CTA pair the WhatsApp button with an outlined
+`ChatButton` (`components/guide/chat-button.tsx`, copy `GUIDE_UI[lang].chatCta`, same as the
+landing's "No WhatsApp? Chat here"). It sends the page's language to the widget (`lang-change`)
+before `open-chat`, since a guide's language comes from its URL, not `localStorage`. GA4 event
+`chat_open` with `location` `guide_hero` / `guide_final_cta`. `e2e/guide-chat.spec.ts` checks both
+buttons and that the panel opens on every guide.
 
 **Adding a page**: add a `GuideContent` to `lib/content/guides.ts` in every language, all with the
 same `topic`, create the three-line route files, and add the paths to

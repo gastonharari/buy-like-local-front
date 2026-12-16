@@ -64,6 +64,7 @@ export const GUIDE_UI: Record<
     ogLocale: string
     home: string
     cta: string
+    chatCta: string
     stepsTitle: string
     faqTitle: string
     updated: string
@@ -84,6 +85,7 @@ export const GUIDE_UI: Record<
     ogLocale: "en_US",
     home: "Home",
     cta: "Chat on WhatsApp",
+    chatCta: "No WhatsApp? Chat here",
     stepsTitle: "How it works",
     faqTitle: "Questions travelers ask",
     updated: "Updated",
@@ -103,6 +105,7 @@ export const GUIDE_UI: Record<
     ogLocale: "es_AR",
     home: "Inicio",
     cta: "Chateá por WhatsApp",
+    chatCta: "¿Sin WhatsApp? Chateá acá",
     stepsTitle: "Cómo funciona",
     faqTitle: "Lo que preguntan los viajeros",
     updated: "Actualizado el",
@@ -121,6 +124,7 @@ export const GUIDE_UI: Record<
     ogLocale: "pt_BR",
     home: "Início",
     cta: "Fale pelo WhatsApp",
+    chatCta: "Sem WhatsApp? Chat aqui",
     stepsTitle: "Como funciona",
     faqTitle: "Perguntas que os viajantes fazem",
     updated: "Atualizado em",

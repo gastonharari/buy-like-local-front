@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { JsonLd } from "@/components/json-ld"
 import { WhatsAppButton } from "@/components/whatsapp-button"
+import { ChatButton } from "@/components/guide/chat-button"
 import { GUIDE_UI, guidesIn, hreflangPaths, languageVersions, type GuideContent } from "@/lib/content/guides"
 import { SITE_URL, answerBody, faqForPage, faqPageSchema } from "@/lib/faq"
 
@@ -125,7 +126,10 @@ export function GuidePage({ page }: { page: GuideContent }) {
             </h1>
             <p className="text-lg md:text-xl leading-relaxed text-cream-suave">{page.lead}</p>
             <div className="flex flex-col items-start gap-3 pt-2">
-              <WhatsAppButton message={page.waMessage} label={ui.cta} location="guide_hero" />
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                <WhatsAppButton message={page.waMessage} label={ui.cta} location="guide_hero" />
+                <ChatButton lang={page.lang} label={ui.chatCta} location="guide_hero" />
+              </div>
               <p className="text-xs text-muted-foreground">
                 {ui.updated} <time dateTime={page.updated}>{formatDate(page.updated, ui.htmlLang)}</time>
               </p>
@@ -206,8 +210,9 @@ export function GuidePage({ page }: { page: GuideContent }) {
           <section data-section="guide-final-cta" className="rounded-2xl border border-border bg-card/30 p-8 text-center space-y-4">
             <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground">{ui.finalTitle}</h2>
             <p className="text-muted-foreground leading-relaxed">{ui.finalText}</p>
-            <div className="flex justify-center pt-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <WhatsAppButton message={page.waMessage} label={ui.cta} location="guide_final_cta" />
+              <ChatButton lang={page.lang} label={ui.chatCta} location="guide_final_cta" />
             </div>
           </section>
         </article>
