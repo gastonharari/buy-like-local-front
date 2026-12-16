@@ -101,6 +101,7 @@ test.describe('on a 320px phone', () => {
     '/en/online-shopping-in-argentina',
     '/pt/compras-online-na-argentina',
     '/es/compras-online-en-argentina',
+    '/es/regalo-para-alguien-en-buenos-aires',
   ]) {
     test(`${path}: nothing wider than the screen, header WhatsApp is icon-only`, async ({ page }) => {
       await page.goto(path);

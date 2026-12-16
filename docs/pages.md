@@ -18,6 +18,7 @@ Next.js 15 App Router. Always dark, no theme toggle.
 | `/en/buy-on-mercadolibre-as-a-foreigner`, `/pt/comprar-no-mercadolibre-sendo-estrangeiro`, `/es/comprar-en-mercadolibre-siendo-extranjero` | static server page | guide: MercadoLibre without a DNI |
 | `/en/mercado-pago-for-tourists`, `/pt/mercado-pago-para-turistas`, `/es/mercado-pago-para-turistas` | **308 redirect** (`redirects()` in `next.config.mjs`) | removed guides → the MercadoLibre guide of the same language, query string kept. See [No Mercado Pago](#no-mercado-pago). |
 | `/en/ticketek-passline-without-dni`, `/pt/ticketek-passline-sem-dni`, `/es/ticketek-passline-sin-dni` | static server page | guide: show tickets without a DNI |
+| `/en/send-a-gift-in-buenos-aires`, `/pt/presente-para-alguem-em-buenos-aires`, `/es/regalo-para-alguien-en-buenos-aires` | static server page | guide: a gift for someone in Buenos Aires, bought by someone abroad. See [Guide pages](#guide-pages-and-faq-hubs). |
 | `/en/faq`, `/pt/faq`, `/es/faq` | static server page | FAQ hubs, 11 questions each, with FAQPage JSON-LD |
 | `/api/clicks` | route handler, `runtime: nodejs` | paid-click code proxy into the CRM (`/api/internal/ad-clicks`). See [whatsapp-ref.md](whatsapp-ref.md). |
 | `/api/r/tap` | route handler, `runtime: nodejs` | logs a tap on the referral landing's WhatsApp button as a CRM click of kind `WHATSAPP_TAP` (the CRM's 5-minute tap window). See [referrals.md](referrals.md#the-whatsapp-handoff). |
@@ -109,7 +110,7 @@ elements.
 
 ## Guide pages and FAQ hubs
 
-Twelve static pages under `/en/*`, `/es/*` and `/pt/*` (three guides and the FAQ hub, in three languages), written to be found and quoted by ChatGPT
+Fifteen static pages under `/en/*`, `/es/*` and `/pt/*` (four guides and the FAQ hub, in three languages), written to be found and quoted by ChatGPT
 search, Bing and Google: the first paragraph answers the question directly, then "how it works" in steps, a
 couple of short sections, 4–6 FAQ items, and the WhatsApp CTA.
 
@@ -118,7 +119,7 @@ couple of short sections, 4–6 FAQ items, and the WhatsApp CTA.
 | `lib/content/guides.ts` | every page's copy, metadata, `updated` date and WhatsApp sentence; `GUIDE_UI` strings |
 | `lib/content/faq-items.ts` | the FAQ question pool (EN/ES/PT, same ids) and the 11 ids of the hubs |
 | `lib/faq.ts` | publish guard, self-link removal, FAQPage JSON-LD builders |
-| `components/guide/guide-page.tsx` | the one layout all twelve pages use, plus `guideMetadata()` (canonical, hreflang for every language + x-default = EN, OG) |
+| `components/guide/guide-page.tsx` | the one layout all fifteen pages use, plus `guideMetadata()` (canonical, hreflang for every language + x-default = EN, OG) |
 | `components/whatsapp-button.tsx` | the CTA with the ref |
 | `app/{en,es,pt}/<slug>/page.tsx` | three-line route files |
 
@@ -140,6 +141,13 @@ section; `e2e/guides-i18n.spec.ts` checks it). Google's
 comparison ("the way you'd use Amazon at home") — never say or imply that Amazon doesn't deliver to
 or operate in Argentina; `e2e/faq-jsonld.spec.ts` rejects any other sentence that names it. Their
 FAQ adds one question to the pool, `where-shop-online`, which is not on the hubs (they stay at 11).
+
+**The gift guides** (`/en/send-a-gift-in-buenos-aires`, `/pt/presente-para-alguem-em-buenos-aires`,
+`/es/regalo-para-alguien-en-buenos-aires`, added 2026-12-15) are for someone **abroad** who wants to
+give something to a friend or family member **in Buenos Aires** (BRAND.md's "waiting for them"
+audience). Google's "Regalos de Navidad" ad groups land here, so the slugs are fixed. Christmas is an
+occasion, never a deadline: no "arrives by Christmas" and no dates; the page says timing is answered
+before paying (FAQ `timing`). The last section links to the online-shopping guide of the same language.
 
 **The Spanish pages** (`/es/*`, added on 2026-11-09 for the campaigns, which now run in EN, ES and PT)
 are for **Spanish-speaking foreigners in Argentina** — Uruguayans, Chileans, Colombians, Spaniards —
@@ -171,7 +179,7 @@ response times, DNI/bank help. The pages say what we *don't* do (QR payments, tr
 exchange, paperwork).
 
 **Language versions**: pages with the same `topic` (`online-shopping`, `mercadolibre`, `tickets`,
-`faq`) are the same page in each language of `GUIDE_LANGS`. From that one key come the hreflang
+`gifts`, `faq`) are the same page in each language of `GUIDE_LANGS`. From that one key come the hreflang
 alternates of each page (`hreflangPaths()`: every language + `x-default` = English), the sitemap's
 alternates and the header's language switch (`EN | ES | PT` codes like the landing's toggle, but links,
 since each language has its own URL; the current one is `aria-current="page"`). A topic missing

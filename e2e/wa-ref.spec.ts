@@ -191,6 +191,10 @@ const SHOPPING = [
   ['/en/online-shopping-in-argentina', 'Hi! I want to buy something online in Argentina'],
   ['/pt/compras-online-na-argentina', 'Oi! Quero comprar algo online na Argentina'],
   ['/es/compras-online-en-argentina', '¡Hola! Quiero comprar algo online en Argentina'],
+  // Gift guides: the "Regalos de Navidad" campaign lands here.
+  ['/en/send-a-gift-in-buenos-aires', 'Hi! I want to send a gift to someone in Buenos Aires'],
+  ['/pt/presente-para-alguem-em-buenos-aires', 'Oi! Quero mandar um presente para alguém em Buenos Aires'],
+  ['/es/regalo-para-alguien-en-buenos-aires', '¡Hola! Quiero mandarle un regalo a alguien en Buenos Aires'],
 ] as const;
 
 for (const [path, sentence] of SHOPPING) {

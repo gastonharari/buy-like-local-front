@@ -34,7 +34,7 @@ export type GuideLang = (typeof GUIDE_LANGS)[number]
  * What a page is about. The pages that share a topic are the same page in each language: they
  * become each other's hreflang alternates and the targets of the language switch.
  */
-export type GuideTopic = "online-shopping" | "mercadolibre" | "tickets" | "faq"
+export type GuideTopic = "online-shopping" | "mercadolibre" | "tickets" | "gifts" | "faq"
 
 export type GuideContent = {
   lang: GuideLang
@@ -146,6 +146,8 @@ const pick = (pool: Record<string, FaqItem>, ids: readonly string[]): FaqItem[] 
 const UPDATED = "2026-11-09"
 /** The hubs lost the Mercado Pago question on this date (decision 10). */
 const FAQ_UPDATED = "2026-11-10"
+/** Gift guides, added for the Christmas Google Ads campaign ("Regalos de Navidad"). */
+const GIFTS_UPDATED = "2026-12-15"
 
 const PAGES: GuideContent[] = [
   // ── Online shopping (for people who don't know MercadoLibre yet) ────────────────────────────
@@ -620,6 +622,178 @@ const PAGES: GuideContent[] = [
     ],
     faq: pick(FAQ_ES, ["tickets-foreigners", "tickets-how-get", "fee", "pay-from-abroad", "safe"]),
     waMessage: "¡Hola! Necesito ayuda para comprar entradas para un show en Buenos Aires",
+  },
+
+  // ── Gifts for someone in Buenos Aires (people abroad buying for friends or family there) ────
+  // Christmas is an occasion, never a deadline: no "arrives by Christmas", no dates. Timing is
+  // answered case by case before paying (FAQ "timing").
+  {
+    lang: "en",
+    path: "/en/send-a-gift-in-buenos-aires",
+    topic: "gifts",
+    updated: GIFTS_UPDATED,
+    kind: "guide",
+    meta: {
+      title: "Send a gift to someone in Buenos Aires from abroad | Concierge",
+      description:
+        "Want to give something to a friend or family member in Buenos Aires? Concierge buys it locally, on MercadoLibre or in a local store, and it waits for them there. Quote before you pay.",
+    },
+    eyebrow: "Gifts · Buenos Aires",
+    h1: "Send a gift to someone in Buenos Aires",
+    lead: "If you live abroad and want to give something to a friend or family member in Buenos Aires, Concierge buys it there for you. Send us the link, or just your idea, on WhatsApp, approve the quote, and we buy it with our local account. Then the gift waits for them in Buenos Aires.",
+    steps: [
+      {
+        title: "Pick the gift",
+        text: "Send a MercadoLibre or local store link, a screenshot, or just the idea: \"a bottle of Malbec for my dad\". If you don't have a link, we look for it.",
+      },
+      {
+        title: "Approve the quote",
+        text: "We send you the exact total, with our fee of 10 to 20% included. Nothing is charged until you say yes, and you don't need an Argentine card to pay.",
+      },
+      {
+        title: "We buy it",
+        text: "We buy it with our local account and follow the order for you. You see every step in the chat.",
+      },
+      {
+        title: "It waits for them",
+        text: "Tell us who it's for and where they are in Buenos Aires, and we coordinate the rest so the gift waits for them there.",
+      },
+    ],
+    sections: [
+      {
+        title: "Why it's hard to do from abroad",
+        paragraphs: [
+          "Most Argentine online stores, MercadoLibre first, ask for an Argentine DNI to open an account, and many decline foreign cards at checkout. So buying something in Buenos Aires for someone who lives there is hard from another country. We buy it locally for you.",
+        ],
+      },
+      {
+        title: "Christmas gifts",
+        paragraphs: [
+          "Christmas is close, so tell us the date you have in mind. Before you pay, we tell you what we know about timing for that specific gift. We don't promise a date we can't control.",
+        ],
+      },
+      {
+        title: "What you can send",
+        paragraphs: [
+          "Almost anything sold on MercadoLibre or in a local store: clothes, football shirts, electronics, wine, books, things for the house. Illegal or restricted items are out.",
+        ],
+        link: { href: "/en/online-shopping-in-argentina", label: "Guide: online shopping in Argentina" },
+      },
+    ],
+    faq: pick(FAQ_EN, ["pay-from-abroad", "fee", "timing", "what-can-you-buy", "safe"]),
+    waMessage: "Hi! I want to send a gift to someone in Buenos Aires",
+  },
+  {
+    lang: "pt",
+    path: "/pt/presente-para-alguem-em-buenos-aires",
+    topic: "gifts",
+    updated: GIFTS_UPDATED,
+    kind: "guide",
+    meta: {
+      title: "Mandar um presente para alguém em Buenos Aires | Concierge",
+      description:
+        "Quer dar um presente para um amigo ou parente em Buenos Aires? O Concierge compra aí, no MercadoLibre ou numa loja local, e o presente espera por ele lá. Orçamento antes de pagar.",
+    },
+    eyebrow: "Presentes · Buenos Aires",
+    h1: "Mandar um presente para alguém em Buenos Aires",
+    lead: "Se você mora fora e quer dar um presente para um amigo ou parente em Buenos Aires, o Concierge compra aí por você. Manda o link, ou só a ideia, no WhatsApp, aprova o orçamento e a gente compra com a nossa conta local. Depois o presente espera por ele em Buenos Aires.",
+    steps: [
+      {
+        title: "Escolha o presente",
+        text: "Manda o link do MercadoLibre ou de uma loja local, um print ou só a ideia: \"um vinho Malbec pro meu pai\". Se você não tem o link, a gente procura.",
+      },
+      {
+        title: "Aprove o orçamento",
+        text: "A gente manda o total exato, com a nossa taxa de 10 a 20% incluída. Nada é cobrado até você dizer sim, e você não precisa de cartão argentino para pagar.",
+      },
+      {
+        title: "A gente compra",
+        text: "Compramos com a nossa conta local e acompanhamos o pedido por você. Você vê cada passo no chat.",
+      },
+      {
+        title: "O presente espera por ele",
+        text: "Conta pra gente para quem é e onde a pessoa está em Buenos Aires, e a gente coordena o resto para o presente esperar por ela lá.",
+      },
+    ],
+    sections: [
+      {
+        title: "Por que é difícil fazer isso de fora",
+        paragraphs: [
+          "A maioria das lojas online argentinas, a começar pelo MercadoLibre, pede DNI argentino para abrir conta, e muitas recusam cartão estrangeiro no pagamento. Então comprar algo em Buenos Aires para quem mora lá é difícil de outro país. A gente compra aí por você.",
+        ],
+      },
+      {
+        title: "Presentes de Natal",
+        paragraphs: [
+          "O Natal está perto, então conta pra gente a data que você tem em mente. Antes de você pagar, a gente diz o que sabe sobre o prazo desse presente. Não prometemos uma data que não controlamos.",
+        ],
+      },
+      {
+        title: "O que dá para mandar",
+        paragraphs: [
+          "Quase tudo que se vende no MercadoLibre ou numa loja local: roupa, camisas de futebol, eletrônicos, vinho, livros, coisas para a casa. Itens ilegais ou restritos ficam de fora.",
+        ],
+        link: { href: "/pt/compras-online-na-argentina", label: "Guia: compras online na Argentina" },
+      },
+    ],
+    faq: pick(FAQ_PT, ["pay-from-abroad", "fee", "timing", "what-can-you-buy", "safe"]),
+    waMessage: "Oi! Quero mandar um presente para alguém em Buenos Aires",
+  },
+  {
+    lang: "es",
+    path: "/es/regalo-para-alguien-en-buenos-aires",
+    topic: "gifts",
+    updated: GIFTS_UPDATED,
+    kind: "guide",
+    meta: {
+      title: "Mandar un regalo a alguien en Buenos Aires desde el exterior | Concierge",
+      description:
+        "¿Querés regalarle algo a un amigo o familiar en Buenos Aires? Lo compramos allá, en MercadoLibre o en una tienda local, y le espera ahí. Cotización antes de pagar.",
+    },
+    eyebrow: "Regalos · Buenos Aires",
+    h1: "Mandar un regalo a alguien en Buenos Aires",
+    lead: "Si vivís afuera y querés regalarle algo a un amigo o familiar en Buenos Aires, en Concierge lo compramos allá por vos. Mandanos por WhatsApp el link, o solo la idea, aprobás la cotización y lo compramos con nuestra cuenta local. Después el regalo le espera en Buenos Aires.",
+    steps: [
+      {
+        title: "Elegí el regalo",
+        text: "Mandanos el link de MercadoLibre o de una tienda local, una captura o solo la idea: \"un Malbec para mi papá\". Si no tenés el link, lo buscamos nosotros.",
+      },
+      {
+        title: "Aprobá la cotización",
+        text: "Te mandamos el total exacto, con nuestra comisión del 10 al 20% incluida. No se cobra nada hasta que digas que sí, y no necesitás tarjeta argentina para pagar.",
+      },
+      {
+        title: "Lo compramos",
+        text: "Lo compramos con nuestra cuenta local y seguimos el pedido por vos. Ves cada paso en el chat.",
+      },
+      {
+        title: "Le espera allá",
+        text: "Contanos para quién es y dónde está en Buenos Aires, y coordinamos el resto para que el regalo le espere ahí.",
+      },
+    ],
+    sections: [
+      {
+        title: "Por qué es difícil hacerlo desde afuera",
+        paragraphs: [
+          "La mayoría de las tiendas online argentinas, empezando por MercadoLibre, piden DNI argentino para abrir una cuenta, y muchas rechazan tarjetas extranjeras al pagar. Así que comprar algo en Buenos Aires para alguien que vive ahí es difícil desde otro país. Nosotros lo compramos allá por vos.",
+        ],
+      },
+      {
+        title: "Regalos de Navidad",
+        paragraphs: [
+          "Falta poco para Navidad, así que contanos la fecha que tenés en mente. Antes de que pagues, te decimos lo que sabemos del plazo de ese regalo. No prometemos una fecha que no depende de nosotros.",
+        ],
+      },
+      {
+        title: "Qué podés mandar",
+        paragraphs: [
+          "Casi todo lo que se vende en MercadoLibre o en una tienda local: ropa, camisetas de fútbol, electrónica, vino, libros, cosas para la casa. Lo ilegal o restringido queda afuera.",
+        ],
+        link: { href: "/es/compras-online-en-argentina", label: "Guía: compras online en Argentina" },
+      },
+    ],
+    faq: pick(FAQ_ES, ["pay-from-abroad", "fee", "timing", "what-can-you-buy", "safe"]),
+    waMessage: "¡Hola! Quiero mandarle un regalo a alguien en Buenos Aires",
   },
 
   // ── FAQ hubs ────────────────────────────────────────────────────────────────────────────────
