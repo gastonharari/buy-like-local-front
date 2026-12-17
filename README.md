@@ -94,5 +94,6 @@ CI job comments when one looks missing; it never blocks the merge.
 - Testimonials stay in English — they're quotes from foreign tourists. Don't translate them.
 - Never leave a fixed-position overlay in the DOM while hidden; iOS Safari ignores
   `pointer-events: none` on composited layers and it eats touch scrolling.
-- Brand scope (what we can and can't promise) is in [`../BRAND.md`](../BRAND.md). Products and
-  show/concert tickets are in scope; **restaurant reservations are not**.
+- Brand scope (what we can and can't promise) is in [`../BRAND.md`](../BRAND.md). Products are in
+  scope; **event tickets are not advertised on the site** (2026-12-17) and **restaurant
+  reservations are not** offered.

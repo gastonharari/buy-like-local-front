@@ -15,7 +15,7 @@
  *     headlineMain="Foreign tourist in"
  *     headlineAccent="Buenos Aires?"
  *     subline="Cards declined? Apps blocked? We fix it."
- *     bullets={["Tickets", "Shopping", "Deliveries"]}
+ *     bullets={["Shopping", "Gifts", "Deliveries"]}
  *     background="obsidian"
  *   />
  *

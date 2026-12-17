@@ -1,7 +1,7 @@
 import type { FaqItem } from "@/lib/faq"
 import { FAQ_EN, FAQ_ES, FAQ_PT, HUB_FAQ_IDS } from "@/lib/content/faq-items"
 
-// The guide pages (online shopping in Argentina, MercadoLibre, Ticketek/Passline) and the FAQ hubs,
+// The guide pages (online shopping in Argentina, MercadoLibre, gifts) and the FAQ hubs,
 // in EN, ES and PT: copy, metadata and sitemap dates.
 //
 // No Mercado Pago (decision 10 of 2026-11-10): Concierge doesn't do Mercado Pago for tourists. Its
@@ -34,7 +34,7 @@ export type GuideLang = (typeof GUIDE_LANGS)[number]
  * What a page is about. The pages that share a topic are the same page in each language: they
  * become each other's hreflang alternates and the targets of the language switch.
  */
-export type GuideTopic = "online-shopping" | "mercadolibre" | "tickets" | "gifts" | "faq"
+export type GuideTopic = "online-shopping" | "mercadolibre" | "gifts" | "faq"
 
 export type GuideContent = {
   lang: GuideLang
@@ -91,11 +91,11 @@ export const GUIDE_UI: Record<
     updated: "Updated",
     finalTitle: "Tell us what you need",
     finalText:
-      "Send us the link, the product or the show. You get a quote with the exact total before you pay anything.",
+      "Send us the link or the product. You get a quote with the exact total before you pay anything.",
     guidesTitle: "Guides",
     faqLink: "FAQ",
     privacy: "Privacy Policy",
-    tagline: "Products and show tickets in Buenos Aires, handled.",
+    tagline: "Products and gifts in Buenos Aires, handled.",
     languageName: "English",
     languageNav: "Language",
   },
@@ -111,11 +111,11 @@ export const GUIDE_UI: Record<
     updated: "Actualizado el",
     finalTitle: "Contanos qué necesitás",
     finalText:
-      "Mandanos el link, el producto o el show. Te pasamos una cotización con el total exacto antes de que pagues nada.",
+      "Mandanos el link o el producto. Te pasamos una cotización con el total exacto antes de que pagues nada.",
     guidesTitle: "Guías",
     faqLink: "Preguntas frecuentes",
     privacy: "Política de privacidad",
-    tagline: "Productos y entradas para shows en Buenos Aires, resuelto.",
+    tagline: "Productos y regalos en Buenos Aires, resuelto.",
     languageName: "Español",
     languageNav: "Idioma",
   },
@@ -130,11 +130,11 @@ export const GUIDE_UI: Record<
     updated: "Atualizado em",
     finalTitle: "Conta pra gente o que você precisa",
     finalText:
-      "Manda o link, o produto ou o show. Você recebe um orçamento com o total exato antes de pagar qualquer coisa.",
+      "Manda o link ou o produto. Você recebe um orçamento com o total exato antes de pagar qualquer coisa.",
     guidesTitle: "Guias",
     faqLink: "Perguntas frequentes",
     privacy: "Política de privacidade",
-    tagline: "Produtos e ingressos para shows em Buenos Aires, resolvido.",
+    tagline: "Produtos e presentes em Buenos Aires, resolvido.",
     languageName: "Português",
     languageNav: "Idioma",
   },
@@ -149,7 +149,7 @@ const pick = (pool: Record<string, FaqItem>, ids: readonly string[]): FaqItem[] 
 
 const UPDATED = "2026-11-09"
 /** The hubs lost the Mercado Pago question on this date (decision 10). */
-const FAQ_UPDATED = "2026-11-10"
+const FAQ_UPDATED = "2026-12-17"
 /** Gift guides, added for the Christmas Google Ads campaign ("Regalos de Navidad"). */
 const GIFTS_UPDATED = "2026-12-15"
 
@@ -479,155 +479,6 @@ const PAGES: GuideContent[] = [
     waMessage: "¡Hola! Necesito ayuda para comprar algo en MercadoLibre",
   },
 
-  // ── Ticketek / Passline ─────────────────────────────────────────────────────────────────────
-  {
-    lang: "en",
-    path: "/en/ticketek-passline-without-dni",
-    topic: "tickets",
-    updated: UPDATED,
-    kind: "guide",
-    meta: {
-      title: "Buy Ticketek and Passline tickets without a DNI | Concierge",
-      description:
-        "Ticketek and Passline usually ask for an Argentine DNI and decline many foreign cards. Concierge buys the tickets for you with our local account after you approve the quote.",
-    },
-    eyebrow: "Ticketek · Passline · Buenos Aires",
-    h1: "Ticketek and Passline tickets without a DNI",
-    lead: "Ticketek and Passline usually ask for an Argentine DNI to create the account or finish the purchase, and many foreign cards are declined, so buying on your own as a tourist rarely works. Concierge buys the tickets for you: send us the show on WhatsApp, approve the quote, and we buy them with our local account.",
-    steps: [
-      {
-        title: "Send us the show",
-        text: "The Ticketek or Passline link, or just the artist, date and venue, plus how many tickets and which section you want.",
-      },
-      {
-        title: "We check and quote",
-        text: "We go over that show's rules with you, including how its tickets are issued, and send the exact total with our 10 to 20% fee included.",
-      },
-      {
-        title: "We buy them",
-        text: "Once you approve, we buy the tickets with our local account, as long as they're still on sale.",
-      },
-      {
-        title: "You get in",
-        text: "Before you pay, you already know how you'll get the tickets for that specific show.",
-      },
-    ],
-    sections: [
-      {
-        title: "Why ticket sites are hard for tourists",
-        paragraphs: [
-          "Both platforms usually tie the account to an Argentine ID, and checkout often rejects foreign cards. A local account and a card that works in Argentina solve both.",
-        ],
-      },
-      {
-        title: "What we can't promise",
-        paragraphs: [
-          "We can't promise availability: tickets depend on what's on sale when we buy. You only pay for tickets you approved in the quote.",
-        ],
-      },
-    ],
-    faq: pick(FAQ_EN, ["tickets-foreigners", "tickets-how-get", "fee", "pay-from-abroad", "safe"]),
-    waMessage: "Hi! I need help buying tickets for a show in Buenos Aires",
-  },
-  {
-    lang: "pt",
-    path: "/pt/ticketek-passline-sem-dni",
-    topic: "tickets",
-    updated: UPDATED,
-    kind: "guide",
-    meta: {
-      title: "Comprar ingressos na Ticketek e na Passline sem DNI | Concierge",
-      description:
-        "A Ticketek e a Passline costumam pedir DNI argentino e recusam muitos cartões estrangeiros. O Concierge compra os ingressos por você depois que você aprova o orçamento.",
-    },
-    eyebrow: "Ticketek · Passline · Buenos Aires",
-    h1: "Ingressos na Ticketek e na Passline sem DNI",
-    lead: "A Ticketek e a Passline costumam pedir DNI argentino para criar a conta ou finalizar a compra, e muitos cartões estrangeiros são recusados, então comprar sozinho como turista quase nunca funciona. O Concierge compra os ingressos por você: manda o show no WhatsApp, aprova o orçamento e a gente compra com a nossa conta local.",
-    steps: [
-      {
-        title: "Manda o show",
-        text: "O link da Ticketek ou da Passline, ou só o artista, a data e o local, e quantos ingressos e qual setor você quer.",
-      },
-      {
-        title: "A gente confere e orça",
-        text: "Revisamos com você as regras daquele show, inclusive como os ingressos são emitidos, e mandamos o total exato com a nossa taxa de 10 a 20% incluída.",
-      },
-      {
-        title: "A gente compra",
-        text: "Depois que você aprova, compramos os ingressos com a nossa conta local, desde que ainda estejam à venda.",
-      },
-      {
-        title: "Você entra",
-        text: "Antes de pagar, você já sabe como vai receber os ingressos daquele show.",
-      },
-    ],
-    sections: [
-      {
-        title: "Por que os sites de ingressos são difíceis para turistas",
-        paragraphs: [
-          "As duas plataformas costumam ligar a conta a um documento argentino, e o checkout costuma recusar cartões estrangeiros. Uma conta local e um cartão que funciona na Argentina resolvem as duas coisas.",
-        ],
-      },
-      {
-        title: "O que a gente não pode prometer",
-        paragraphs: [
-          "A gente não pode prometer disponibilidade: os ingressos dependem do que estiver à venda na hora da compra. Você só paga pelos ingressos que aprovou no orçamento.",
-        ],
-      },
-    ],
-    faq: pick(FAQ_PT, ["tickets-foreigners", "tickets-how-get", "fee", "pay-from-abroad", "safe"]),
-    waMessage: "Oi! Preciso de ajuda para comprar ingressos para um show em Buenos Aires",
-  },
-  {
-    lang: "es",
-    path: "/es/ticketek-passline-sin-dni",
-    topic: "tickets",
-    updated: UPDATED,
-    kind: "guide",
-    meta: {
-      title: "Comprar entradas en Ticketek y Passline sin DNI | Concierge",
-      description:
-        "Ticketek y Passline suelen pedir DNI argentino y rechazan muchas tarjetas extranjeras. Compramos las entradas por vos con nuestra cuenta local cuando aprobás la cotización.",
-    },
-    eyebrow: "Ticketek · Passline · Buenos Aires",
-    h1: "Entradas en Ticketek y Passline sin DNI",
-    lead: "Ticketek y Passline suelen pedir DNI argentino para crear la cuenta o terminar la compra, y muchas tarjetas extranjeras se rechazan, así que comprar por tu cuenta siendo turista casi nunca funciona. En Concierge compramos las entradas por vos: nos mandás el show por WhatsApp, aprobás la cotización y las compramos con nuestra cuenta local.",
-    steps: [
-      {
-        title: "Mandanos el show",
-        text: "El link de Ticketek o Passline, o solo el artista, la fecha y el lugar, más cuántas entradas y qué sector querés.",
-      },
-      {
-        title: "Revisamos y cotizamos",
-        text: "Repasamos con vos las reglas de ese show, incluido cómo se emiten las entradas, y te mandamos el total exacto con nuestra comisión del 10 al 20% incluida.",
-      },
-      {
-        title: "Las compramos",
-        text: "Cuando aprobás, compramos las entradas con nuestra cuenta local, siempre que sigan a la venta.",
-      },
-      {
-        title: "Entrás al show",
-        text: "Antes de pagar ya sabés cómo vas a recibir las entradas de ese show.",
-      },
-    ],
-    sections: [
-      {
-        title: "Por qué los sitios de entradas son difíciles para turistas",
-        paragraphs: [
-          "Las dos plataformas suelen atar la cuenta a un documento argentino, y al pagar suelen rechazar tarjetas extranjeras. Una cuenta local y una tarjeta que funciona en Argentina resuelven las dos cosas.",
-        ],
-      },
-      {
-        title: "Lo que no podemos prometer",
-        paragraphs: [
-          "No podemos prometer disponibilidad: las entradas dependen de lo que esté a la venta cuando compramos. Solo pagás las entradas que aprobaste en la cotización.",
-        ],
-      },
-    ],
-    faq: pick(FAQ_ES, ["tickets-foreigners", "tickets-how-get", "fee", "pay-from-abroad", "safe"]),
-    waMessage: "¡Hola! Necesito ayuda para comprar entradas para un show en Buenos Aires",
-  },
-
   // ── Gifts for someone in Buenos Aires (people abroad buying for friends or family there) ────
   // Christmas is an occasion, never a deadline: no "arrives by Christmas", no dates. Timing is
   // answered case by case before paying (FAQ "timing").
@@ -810,11 +661,11 @@ const PAGES: GuideContent[] = [
     meta: {
       title: "Buying in Argentina as a foreigner: FAQ | Concierge",
       description:
-        "Can you buy on MercadoLibre without a DNI? Shop in local online stores? Buy Ticketek tickets as a foreigner? Short answers, and how Concierge charges (10 to 20%).",
+        "Can you buy on MercadoLibre without a DNI? Shop in local online stores? Send a gift to someone in Buenos Aires? Short answers, and how Concierge charges (10 to 20%).",
     },
     eyebrow: "FAQ",
     h1: "Buying in Argentina as a foreigner: questions and answers",
-    lead: "Straight answers about MercadoLibre, local online stores, Ticketek and Passline when you don't have an Argentine DNI, and about how Concierge buys for you.",
+    lead: "Straight answers about MercadoLibre and local online stores when you don't have an Argentine DNI, and about how Concierge buys for you.",
     faq: pick(FAQ_EN, HUB_FAQ_IDS),
     waMessage: "Hi! I need help buying something in Argentina",
   },
@@ -827,11 +678,11 @@ const PAGES: GuideContent[] = [
     meta: {
       title: "Comprar na Argentina sendo estrangeiro: perguntas frequentes | Concierge",
       description:
-        "Dá pra comprar no MercadoLibre sem DNI? Comprar em lojas online locais? Comprar ingresso na Ticketek sendo estrangeiro? Respostas curtas, e como o Concierge cobra.",
+        "Dá pra comprar no MercadoLibre sem DNI? Comprar em lojas online locais? Mandar um presente para alguém em Buenos Aires? Respostas curtas, e como o Concierge cobra.",
     },
     eyebrow: "Perguntas frequentes",
     h1: "Comprar na Argentina sendo estrangeiro: perguntas e respostas",
-    lead: "Respostas diretas sobre MercadoLibre, lojas online locais, Ticketek e Passline quando você não tem DNI argentino, e sobre como o Concierge compra por você.",
+    lead: "Respostas diretas sobre MercadoLibre e lojas online locais quando você não tem DNI argentino, e sobre como o Concierge compra por você.",
     faq: pick(FAQ_PT, HUB_FAQ_IDS),
     waMessage: "Oi! Preciso de ajuda para comprar algo na Argentina",
   },
@@ -844,11 +695,11 @@ const PAGES: GuideContent[] = [
     meta: {
       title: "Comprar en Argentina siendo extranjero: preguntas frecuentes | Concierge",
       description:
-        "¿Se puede comprar en MercadoLibre sin DNI? ¿Comprar en tiendas online locales? ¿Comprar entradas en Ticketek siendo extranjero? Respuestas cortas, y cómo cobra Concierge.",
+        "¿Se puede comprar en MercadoLibre sin DNI? ¿Comprar en tiendas online locales? ¿Mandarle un regalo a alguien en Buenos Aires? Respuestas cortas, y cómo cobra Concierge.",
     },
     eyebrow: "Preguntas frecuentes",
     h1: "Comprar en Argentina siendo extranjero: preguntas y respuestas",
-    lead: "Respuestas directas sobre MercadoLibre, tiendas online locales, Ticketek y Passline cuando no tenés DNI argentino, y sobre cómo compramos por vos en Concierge.",
+    lead: "Respuestas directas sobre MercadoLibre y tiendas online locales cuando no tenés DNI argentino, y sobre cómo compramos por vos en Concierge.",
     faq: pick(FAQ_ES, HUB_FAQ_IDS),
     waMessage: "¡Hola! Necesito ayuda para comprar algo en Argentina",
   },

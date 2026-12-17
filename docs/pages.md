@@ -17,9 +17,8 @@ Next.js 15 App Router. Always dark, no theme toggle.
 | `/en/online-shopping-in-argentina`, `/pt/compras-online-na-argentina`, `/es/compras-online-en-argentina` | static server page | guide: online shopping in Argentina, for people who don't know MercadoLibre yet. See [Guide pages](#guide-pages-and-faq-hubs). |
 | `/en/buy-on-mercadolibre-as-a-foreigner`, `/pt/comprar-no-mercadolibre-sendo-estrangeiro`, `/es/comprar-en-mercadolibre-siendo-extranjero` | static server page | guide: MercadoLibre without a DNI |
 | `/en/mercado-pago-for-tourists`, `/pt/mercado-pago-para-turistas`, `/es/mercado-pago-para-turistas` | **308 redirect** (`redirects()` in `next.config.mjs`) | removed guides → the MercadoLibre guide of the same language, query string kept. See [No Mercado Pago](#no-mercado-pago). |
-| `/en/ticketek-passline-without-dni`, `/pt/ticketek-passline-sem-dni`, `/es/ticketek-passline-sin-dni` | static server page | guide: show tickets without a DNI |
 | `/en/send-a-gift-in-buenos-aires`, `/pt/presente-para-alguem-em-buenos-aires`, `/es/regalo-para-alguien-en-buenos-aires` | static server page | guide: a gift for someone in Buenos Aires, bought by someone abroad. See [Guide pages](#guide-pages-and-faq-hubs). |
-| `/en/faq`, `/pt/faq`, `/es/faq` | static server page | FAQ hubs, 11 questions each, with FAQPage JSON-LD |
+| `/en/faq`, `/pt/faq`, `/es/faq` | static server page | FAQ hubs, 10 questions each, with FAQPage JSON-LD |
 | `/api/clicks` | route handler, `runtime: nodejs` | paid-click code proxy into the CRM (`/api/internal/ad-clicks`). See [whatsapp-ref.md](whatsapp-ref.md). |
 | `/api/r/tap` | route handler, `runtime: nodejs` | logs a tap on the referral landing's WhatsApp button as a CRM click of kind `WHATSAPP_TAP` (the CRM's 5-minute tap window). See [referrals.md](referrals.md#the-whatsapp-handoff). |
 | `/robots.txt`, `/sitemap.xml` | `app/robots.ts`, `app/sitemap.ts` | crawler rules and the page list. See [operations.md](operations.md#seo). |
@@ -166,8 +165,9 @@ Spanish speaker.
   link to the page that explains it (dropped automatically on that same page).
 - Answers are **always visible** (no accordion): the FAQPage JSON-LD is built from the same objects
   and must match the page text exactly. The JSON-LD answer carries the link as an `<a>`.
-- Exactly one FAQPage per page; 11 questions on each hub (12 until decision 10 removed the
-  Mercado Pago one — don't pad it back), 4–6 on each guide.
+- Exactly one FAQPage per page; 10 questions on each hub (12 until decision 10 removed the
+  Mercado Pago one, 11 until the two ticket questions left on 2026-12-17 — don't pad it back), 4–6
+  on each guide.
 - **TODOs**: anything not yet confirmed goes in the item's `todo` field (`"TODO(gaston): …"`), which
   is never rendered — the visible answer is an interim one that is safe to publish. As a second
   guard, an item whose *visible* text contains `TODO` is neither rendered nor put in the JSON-LD.
@@ -179,7 +179,7 @@ the site. Never: PayPal or any payment method, delivery times or dates, ticket a
 response times, DNI/bank help. The pages say what we *don't* do (QR payments, transfers, currency
 exchange, paperwork).
 
-**Language versions**: pages with the same `topic` (`online-shopping`, `mercadolibre`, `tickets`,
+**Language versions**: pages with the same `topic` (`online-shopping`, `mercadolibre`,
 `gifts`, `faq`) are the same page in each language of `GUIDE_LANGS`. From that one key come the hreflang
 alternates of each page (`hreflangPaths()`: every language + `x-default` = English), the sitemap's
 alternates and the header's language switch (`EN | ES | PT` codes like the landing's toggle, but links,
@@ -216,7 +216,7 @@ are reachable through the sitemap and link to each other. Add them to the landin
 Decision 10 (2026-11-10, `campaigns/2026-11-08/decisiones.md`): **Concierge doesn't do Mercado Pago
 for tourists.** The guides `/en/mercado-pago-for-tourists`, `/pt/mercado-pago-para-turistas` and
 `/es/mercado-pago-para-turistas` were deleted (EN/PT had been live since PR #33) and the FAQ
-question "How do I use Mercado Pago as a tourist?" left the pool, so the hubs have 11 questions.
+question "How do I use Mercado Pago as a tourist?" left the pool (the hubs had 11 questions until the ticket ones also left, 2026-12-17).
 The three URLs answer a **308** to the MercadoLibre guide of the same language (`redirects()` in
 `next.config.mjs`), keeping the query string so `utm_*`/`gclid` — and the WhatsApp ref — survive an
 old ad or bookmark.
@@ -258,8 +258,13 @@ The brand's scope rules are in `../BRAND.md` (canonical) and mirrored in the `cm
 skill. The two that bite when writing landing copy:
 
 - ✅ In scope: **physical products** (we buy them for you; bulky items too, without
-  install/assembly) and **tickets to shows/concerts**, including sold-out ones and palcos. Gifts
-  bought from abroad for someone in BA are in the audience ("waiting for them").
+  install/assembly). Gifts bought from abroad for someone in BA are in the audience ("waiting for
+  them").
+- 🚫 **No event tickets on the site** (2026-12-17): Google Ads limits every ad of a site that
+  sells tickets unless it holds Google's ticket-reseller certification, and both campaigns were
+  limited for it. The three Ticketek/Passline guides redirect (308) to the online-shopping guide
+  of the same language, and `e2e/no-tickets.spec.ts` fails on any new mention. Tickets can still
+  be handled in the chat; they just aren't advertised on concierge.com.ar.
 - ⚠️ **Reservations only as a loss leader** (BRAND.md ruling 2026-09-15): never a differentiator,
   never "guaranteed table" — no landing copy built around "te conseguimos mesa".
 - ❌ Out of scope: general "any experience" fixing, food delivery, currency exchange,

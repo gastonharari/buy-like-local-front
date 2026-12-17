@@ -14,7 +14,7 @@
  *     headlineMain="Need something in"
  *     headlineAccent="Buenos Aires?"
  *     subline="We buy it. You pay with PayPal."
- *     bullets={["Tickets", "Shopping", "Deliveries"]}
+ *     bullets={["Shopping", "Gifts", "Deliveries"]}
  *     stats={[{ value: "2h", label: "avg delivery" }, { value: "PayPal", label: "accepted" }]}
  *     background="teal"
  *   />
