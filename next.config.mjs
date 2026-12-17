@@ -16,6 +16,12 @@ const nextConfig = {
       { source: "/en/mercado-pago-for-tourists", destination: "/en/buy-on-mercadolibre-as-a-foreigner", permanent: true },
       { source: "/pt/mercado-pago-para-turistas", destination: "/pt/comprar-no-mercadolibre-sendo-estrangeiro", permanent: true },
       { source: "/es/mercado-pago-para-turistas", destination: "/es/comprar-en-mercadolibre-siendo-extranjero", permanent: true },
+      // 2026-12-17: Concierge stopped offering event tickets on the site (Google Ads limits every ad
+      // of a site that sells tickets unless it holds the reseller certification). Each ticket guide
+      // goes to the online-shopping guide of the same language. Test: e2e/no-tickets.spec.ts.
+      { source: "/en/ticketek-passline-without-dni", destination: "/en/online-shopping-in-argentina", permanent: true },
+      { source: "/pt/ticketek-passline-sem-dni", destination: "/pt/compras-online-na-argentina", permanent: true },
+      { source: "/es/ticketek-passline-sin-dni", destination: "/es/compras-online-en-argentina", permanent: true },
     ]
   },
   async rewrites() {

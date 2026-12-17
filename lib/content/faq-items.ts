@@ -43,21 +43,6 @@ export const FAQ_EN: Pool = {
       "Even when a foreign card works, you first need a MercadoLibre Argentina account, which asks for an Argentine DNI, and many foreign cards are declined at checkout anyway. Concierge gets around both: we buy it for you with our local account and pay locally, after you approve the quote.",
     link: { href: "/en/buy-on-mercadolibre-as-a-foreigner", label: "Guide: buying on MercadoLibre as a foreigner" },
   },
-  "tickets-foreigners": {
-    id: "tickets-foreigners",
-    q: "Can foreigners buy Ticketek or Passline tickets?",
-    answer:
-      "Often not on their own: Ticketek and Passline usually ask for an Argentine DNI when you sign up or check out, and foreign cards are often declined. Concierge buys the tickets for you with our local account once you approve the quote, as long as there are tickets on sale.",
-    link: { href: "/en/ticketek-passline-without-dni", label: "Guide: Ticketek and Passline without a DNI" },
-  },
-  "tickets-how-get": {
-    id: "tickets-how-get",
-    q: "How do I get the tickets you buy for me?",
-    answer:
-      "It depends on how each show issues its tickets: some are e-tickets, others are transferred in the ticketing app or picked up at the venue. Before buying, we check that show's rules with you and tell you how you'll get in, so you know before you pay.",
-    link: { href: "/en/ticketek-passline-without-dni", label: "Guide: Ticketek and Passline without a DNI" },
-    todo: "TODO(gaston): confirmar cómo le llega la entrada al cliente (e-ticket, transferencia en la app de la ticketera, retiro en boletería) y qué pasa con las entradas nominativas a nombre de quien compra. La respuesta visible no promete un método.",
-  },
   fee: {
     id: "fee",
     q: "How does Concierge charge?",
@@ -72,7 +57,7 @@ export const FAQ_EN: Pool = {
     answer:
       "It depends on the store, the product and where it ships from, so we don't promise a fixed time. Before you pay, we tell you what we know about timing for your specific purchase, and we keep you posted in the WhatsApp chat until it's waiting where you stay.",
     link: { href: "/en/faq#timing", label: "All questions about Concierge" },
-    todo: "TODO(gaston): agregar plazos típicos confirmados (MercadoLibre, tiendas locales, entradas). Hoy no hay dato confirmado y la respuesta visible no promete ningún plazo.",
+    todo: "TODO(gaston): agregar plazos típicos confirmados (MercadoLibre, tiendas locales). Hoy no hay dato confirmado y la respuesta visible no promete ningún plazo.",
   },
   "pay-from-abroad": {
     id: "pay-from-abroad",
@@ -93,7 +78,7 @@ export const FAQ_EN: Pool = {
     id: "what-can-you-buy",
     q: "What can Concierge buy for me?",
     answer:
-      "Concierge buys products on MercadoLibre and in local stores, from clothes and electronics to wine and gifts, and tickets to shows and concerts in Buenos Aires. We don't do food delivery, QR payments in shops, money transfers, currency exchange or paperwork such as a DNI or a bank account.",
+      "Concierge buys products on MercadoLibre and in local stores, from clothes and electronics to wine and gifts in Buenos Aires. We don't do food delivery, QR payments in shops, money transfers, currency exchange or paperwork such as a DNI or a bank account.",
     detail: "Illegal or restricted items are out too.",
     link: { href: "/en/faq#what-can-you-buy", label: "All questions about Concierge" },
   },
@@ -108,7 +93,7 @@ export const FAQ_EN: Pool = {
     id: "dni-bank-help",
     q: "Can you help me get a DNI or open an Argentine bank account?",
     answer:
-      "No: Concierge doesn't handle DNI, residency, bank or Mercado Pago paperwork, and we can't open accounts in your name. What we do is buy for you with our own local account, products on MercadoLibre and in local stores and tickets to shows, so you don't need them to buy.",
+      "No: Concierge doesn't handle DNI, residency, bank or Mercado Pago paperwork, and we can't open accounts in your name. What we do is buy for you with our own local account, products on MercadoLibre and in local stores, so you don't need them to buy.",
     link: { href: "/en/faq#dni-bank-help", label: "All questions about Concierge" },
   },
   safe: {
@@ -150,21 +135,6 @@ export const FAQ_PT: Pool = {
       "Mesmo quando o cartão estrangeiro funciona, primeiro você precisa de uma conta no MercadoLibre da Argentina, que pede DNI argentino, e muitos cartões de fora são recusados no checkout. O Concierge resolve as duas coisas: a gente compra por você com a nossa conta local e paga aqui, depois que você aprova o orçamento.",
     link: { href: "/pt/comprar-no-mercadolibre-sendo-estrangeiro", label: "Guia: comprar no MercadoLibre sendo estrangeiro" },
   },
-  "tickets-foreigners": {
-    id: "tickets-foreigners",
-    q: "Estrangeiro consegue comprar ingresso na Ticketek ou na Passline?",
-    answer:
-      "Muitas vezes, sozinho não: a Ticketek e a Passline costumam pedir DNI argentino no cadastro ou na compra, e cartões estrangeiros são recusados com frequência. O Concierge compra os ingressos por você com a nossa conta local, depois que você aprova o orçamento, desde que haja ingressos à venda.",
-    link: { href: "/pt/ticketek-passline-sem-dni", label: "Guia: Ticketek e Passline sem DNI" },
-  },
-  "tickets-how-get": {
-    id: "tickets-how-get",
-    q: "Como eu recebo os ingressos que vocês compram?",
-    answer:
-      "Depende de como cada show emite os ingressos: alguns são e-tickets, outros são transferidos no app da bilheteria ou retirados no local. Antes de comprar, a gente confere as regras daquele show com você e explica como você vai entrar, para você saber tudo antes de pagar.",
-    link: { href: "/pt/ticketek-passline-sem-dni", label: "Guia: Ticketek e Passline sem DNI" },
-    todo: "TODO(gaston): confirmar como o ingresso chega ao cliente (e-ticket, transferência no app, retirada na bilheteria) e o que acontece com ingressos nominais. Mesmo ponto que o TODO de tickets-how-get em inglês.",
-  },
   fee: {
     id: "fee",
     q: "Como o Concierge cobra?",
@@ -200,7 +170,7 @@ export const FAQ_PT: Pool = {
     id: "what-can-you-buy",
     q: "O que o Concierge pode comprar pra mim?",
     answer:
-      "O Concierge compra produtos no MercadoLibre e em lojas locais, de roupa e eletrônicos a vinho e presentes, e ingressos para shows e concertos em Buenos Aires. A gente não faz delivery de comida, pagamento com QR em lojas, transferências, câmbio nem trâmites como DNI ou conta bancária.",
+      "O Concierge compra produtos no MercadoLibre e em lojas locais, de roupa e eletrônicos a vinho e presentes em Buenos Aires. A gente não faz delivery de comida, pagamento com QR em lojas, transferências, câmbio nem trâmites como DNI ou conta bancária.",
     detail: "Itens ilegais ou restritos também ficam de fora.",
     link: { href: "/pt/faq#what-can-you-buy", label: "Todas as perguntas sobre o Concierge" },
   },
@@ -215,7 +185,7 @@ export const FAQ_PT: Pool = {
     id: "dni-bank-help",
     q: "Vocês ajudam a tirar DNI ou abrir conta em banco argentino?",
     answer:
-      "Não: o Concierge não cuida de trâmites de DNI, residência, banco ou Mercado Pago, e não abre contas no seu nome. O que a gente faz é comprar por você com a nossa conta local, produtos no MercadoLibre e em lojas locais e ingressos para shows, então você não precisa desses documentos para comprar.",
+      "Não: o Concierge não cuida de trâmites de DNI, residência, banco ou Mercado Pago, e não abre contas no seu nome. O que a gente faz é comprar por você com a nossa conta local, produtos no MercadoLibre e em lojas locais, então você não precisa desses documentos para comprar.",
     link: { href: "/pt/faq#dni-bank-help", label: "Todas as perguntas sobre o Concierge" },
   },
   safe: {
@@ -257,21 +227,6 @@ export const FAQ_ES: Pool = {
       "Aunque tu tarjeta extranjera funcione, primero necesitás una cuenta de MercadoLibre Argentina, que pide DNI argentino, y muchas tarjetas de afuera se rechazan al pagar. En Concierge resolvemos las dos cosas: lo compramos por vos con nuestra cuenta local y pagamos acá, después de que apruebes la cotización.",
     link: { href: "/es/comprar-en-mercadolibre-siendo-extranjero", label: "Guía: comprar en MercadoLibre siendo extranjero" },
   },
-  "tickets-foreigners": {
-    id: "tickets-foreigners",
-    q: "¿Un extranjero puede comprar entradas en Ticketek o Passline?",
-    answer:
-      "Muchas veces, por tu cuenta no: Ticketek y Passline suelen pedir DNI argentino al registrarte o al pagar, y las tarjetas extranjeras se rechazan seguido. En Concierge compramos las entradas por vos con nuestra cuenta local, después de que apruebes la cotización, siempre que haya entradas a la venta.",
-    link: { href: "/es/ticketek-passline-sin-dni", label: "Guía: Ticketek y Passline sin DNI" },
-  },
-  "tickets-how-get": {
-    id: "tickets-how-get",
-    q: "¿Cómo recibo las entradas que compran por mí?",
-    answer:
-      "Depende de cómo emite las entradas cada show: algunas son e-tickets, otras se transfieren en la app de la ticketera o se retiran en el lugar. Antes de comprar, revisamos con vos las reglas de ese show y te contamos cómo vas a entrar, así lo sabés antes de pagar.",
-    link: { href: "/es/ticketek-passline-sin-dni", label: "Guía: Ticketek y Passline sin DNI" },
-    todo: "TODO(gaston): mismo punto que el TODO de tickets-how-get en inglés: cómo le llega la entrada al cliente (e-ticket, transferencia en la app, retiro en boletería) y qué pasa con las entradas nominativas. La respuesta visible no promete un método.",
-  },
   fee: {
     id: "fee",
     q: "¿Cómo cobra Concierge?",
@@ -286,7 +241,7 @@ export const FAQ_ES: Pool = {
     answer:
       "Depende de la tienda, del producto y de dónde sale, así que no prometemos un plazo fijo. Antes de que pagues, te contamos lo que sabemos sobre los tiempos de tu compra y te vamos avisando por el chat de WhatsApp hasta que te esté esperando donde te quedes.",
     link: { href: "/es/faq#timing", label: "Todas las preguntas sobre Concierge" },
-    todo: "TODO(gaston): mismo punto que el TODO de timing en inglés: plazos típicos confirmados (MercadoLibre, tiendas locales, entradas). La respuesta visible no promete ningún plazo.",
+    todo: "TODO(gaston): mismo punto que el TODO de timing en inglés: plazos típicos confirmados (MercadoLibre, tiendas locales). La respuesta visible no promete ningún plazo.",
   },
   "pay-from-abroad": {
     id: "pay-from-abroad",
@@ -307,7 +262,7 @@ export const FAQ_ES: Pool = {
     id: "what-can-you-buy",
     q: "¿Qué puede comprar Concierge por mí?",
     answer:
-      "En Concierge compramos productos en MercadoLibre y en tiendas locales, desde ropa y electrónica hasta vino y regalos, y entradas para shows y recitales en Buenos Aires. No hacemos delivery de comida, pagos con QR en negocios, transferencias de dinero, cambio de moneda ni trámites como DNI o cuenta bancaria.",
+      "En Concierge compramos productos en MercadoLibre y en tiendas locales, desde ropa y electrónica hasta vino y regalos en Buenos Aires. No hacemos delivery de comida, pagos con QR en negocios, transferencias de dinero, cambio de moneda ni trámites como DNI o cuenta bancaria.",
     detail: "Lo ilegal o restringido también queda afuera.",
     link: { href: "/es/faq#what-can-you-buy", label: "Todas las preguntas sobre Concierge" },
   },
@@ -322,7 +277,7 @@ export const FAQ_ES: Pool = {
     id: "dni-bank-help",
     q: "¿Me ayudan a sacar el DNI o a abrir una cuenta en un banco argentino?",
     answer:
-      "No: en Concierge no hacemos trámites de DNI, residencia, banco ni Mercado Pago, y no podemos abrir cuentas a tu nombre. Lo que hacemos es comprar por vos con nuestra propia cuenta local, productos en MercadoLibre y en tiendas locales y entradas para shows, así no necesitás esos documentos para comprar.",
+      "No: en Concierge no hacemos trámites de DNI, residencia, banco ni Mercado Pago, y no podemos abrir cuentas a tu nombre. Lo que hacemos es comprar por vos con nuestra propia cuenta local, productos en MercadoLibre y en tiendas locales, así no necesitás esos documentos para comprar.",
     link: { href: "/es/faq#dni-bank-help", label: "Todas las preguntas sobre Concierge" },
   },
   safe: {
@@ -342,12 +297,12 @@ export const FAQ_ES: Pool = {
 }
 
 /**
- * The questions of /en/faq, /pt/faq and /es/faq, in order. 11 since decision 10 (2026-11-10) took
- * out "How do I use Mercado Pago as a tourist?"; don't pad it back to 12.
+ * The questions of /en/faq, /pt/faq and /es/faq, in order. 10: decision 10 (2026-11-10) took out
+ * "How do I use Mercado Pago as a tourist?" and on 2026-12-17 the ticket questions went with the
+ * ticket guides (Google Ads treats ticket sales as a certified-only category). Don't pad it back.
  */
 export const HUB_FAQ_IDS = [
   "ml-without-dni",
-  "tickets-foreigners",
   "fee",
   "timing",
   "pay-from-abroad",

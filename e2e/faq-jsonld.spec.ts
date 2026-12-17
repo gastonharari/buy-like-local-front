@@ -26,9 +26,6 @@ const GUIDES = [
   '/en/buy-on-mercadolibre-as-a-foreigner',
   '/pt/comprar-no-mercadolibre-sendo-estrangeiro',
   '/es/comprar-en-mercadolibre-siendo-extranjero',
-  '/en/ticketek-passline-without-dni',
-  '/pt/ticketek-passline-sem-dni',
-  '/es/ticketek-passline-sin-dni',
   '/en/send-a-gift-in-buenos-aires',
   '/pt/presente-para-alguem-em-buenos-aires',
   '/es/regalo-para-alguien-en-buenos-aires',
@@ -92,8 +89,8 @@ async function check(page: Page, path: string) {
 }
 
 // 11 since decision 10 (2026-11-10) took out the Mercado Pago question; never padded back to 12.
-test('the hubs have 11 questions', () => {
-  expect(HUB_FAQ_IDS).toHaveLength(11);
+test('the hubs have 10 questions', () => {
+  expect(HUB_FAQ_IDS).toHaveLength(10);
   expect(HUB_FAQ_IDS as readonly string[]).not.toContain('mercado-pago-tourist');
 });
 

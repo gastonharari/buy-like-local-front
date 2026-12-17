@@ -90,7 +90,7 @@ export default function PrivacyPolicyPage() {
               Concierge (&ldquo;we&rdquo;, &ldquo;us&rdquo;), also operating as{" "}
               <span className="text-foreground">Buy Like Local</span>, is a
               personal concierge service in Buenos Aires, Argentina, that helps
-              foreign travelers buy products, get tickets, and arrange
+              foreign travelers buy products and arrange
               deliveries through WhatsApp and our web chat. This policy
               explains what data we collect when you use the service or visit{" "}
               <span className="text-foreground">concierge.com.ar</span>, and

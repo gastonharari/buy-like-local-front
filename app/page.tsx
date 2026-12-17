@@ -15,7 +15,7 @@ import {
   ShoppingBag,
   Package,
   ShoppingCart,
-  Ticket,
+  Gift,
   Wine,
   Instagram,
 } from "lucide-react"
@@ -29,7 +29,7 @@ import { plainFaqPageSchema } from "@/lib/faq"
 
 const STEP_ICONS = [MessageCircle, ShoppingBag, Package]
 
-const SERVICE_ICONS = [ShoppingCart, Ticket, Wine]
+const SERVICE_ICONS = [ShoppingCart, Gift, Wine]
 
 // Testimonials are always in English — they're quotes from foreign tourists
 // PLACEHOLDER: swap these with real testimonials when available

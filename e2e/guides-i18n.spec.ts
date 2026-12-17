@@ -97,7 +97,7 @@ test.describe('on a 320px phone', () => {
   for (const path of [
     '/en/faq',
     '/es/comprar-en-mercadolibre-siendo-extranjero',
-    '/pt/ticketek-passline-sem-dni',
+    '/pt/presente-para-alguem-em-buenos-aires',
     '/en/online-shopping-in-argentina',
     '/pt/compras-online-na-argentina',
     '/es/compras-online-en-argentina',

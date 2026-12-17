@@ -108,7 +108,7 @@ test('organic ChatGPT: "(ref CO)" with no POST, kept while navigating', async ({
   await page.locator('footer a[href="/pt/comprar-no-mercadolibre-sendo-estrangeiro"]').click();
   await expect(page).toHaveURL(/\/pt\/comprar-no-mercadolibre-sendo-estrangeiro$/);
   await expect.poll(() => waText(heroWa(page))).toMatch(/ \(ref CO\)$/);
-  await page.goto('/en/ticketek-passline-without-dni');
+  await page.goto('/en/send-a-gift-in-buenos-aires');
   await expect.poll(() => waText(heroWa(page))).toMatch(/ \(ref CO\)$/);
   expect(mock.bodies).toHaveLength(0);
 });
@@ -170,11 +170,11 @@ test('ES: the ChatGPT Ads landing URL gives "(ref CA)" without a POST', async ({
     .toBe('¡Hola! Necesito ayuda para comprar algo en MercadoLibre (ref CA)');
 
   // The channel survives navigation to the other ES pages.
-  await page.locator('footer a[href="/es/ticketek-passline-sin-dni"]').click();
-  await expect(page).toHaveURL(/\/es\/ticketek-passline-sin-dni$/);
+  await page.locator('footer a[href="/es/regalo-para-alguien-en-buenos-aires"]').click();
+  await expect(page).toHaveURL(/\/es\/regalo-para-alguien-en-buenos-aires$/);
   await expect
     .poll(() => waText(heroWa(page)))
-    .toBe('¡Hola! Necesito ayuda para comprar entradas para un show en Buenos Aires (ref CA)');
+    .toBe('¡Hola! Quiero mandarle un regalo a alguien en Buenos Aires (ref CA)');
   expect(mock.bodies).toHaveLength(0);
 });
 

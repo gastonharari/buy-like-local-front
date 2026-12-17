@@ -68,7 +68,7 @@ export const translations: Record<Lang, LangConfig> = {
         {
           title: "Message us on WhatsApp",
           description:
-            "Tell us what you need — event tickets, MercadoLibre orders, or local store purchases.",
+            "Tell us what you need — MercadoLibre orders, local store purchases or a gift for someone here.",
         },
         {
           title: "Your local concierge handles everything",
@@ -90,9 +90,9 @@ export const translations: Record<Lang, LangConfig> = {
             "We buy for you on MercadoLibre, Fravega, Farmacity, and any local store",
         },
         {
-          title: "Experiences",
+          title: "Gifts in Buenos Aires",
           description:
-            "Tango shows, tours, event tickets",
+            "Send the idea from abroad, we buy it here and it waits for them",
         },
         {
           title: "Local Products",
@@ -149,7 +149,7 @@ export const translations: Record<Lang, LangConfig> = {
       cta: "Chat on WhatsApp",
     },
     footer: {
-      tagline: "Event tickets, MercadoLibre, local stores — handled.",
+      tagline: "MercadoLibre, local stores, gifts — handled.",
       linkLabels: ["How it works", "Services", "FAQ", "About", "Privacy Policy"],
       legal: "© 2026 Concierge. All rights reserved.",
     },
@@ -197,7 +197,7 @@ export const translations: Record<Lang, LangConfig> = {
         {
           title: "Escribinos por WhatsApp",
           description:
-            "Contanos qué necesitás — entradas para eventos, pedidos en MercadoLibre o compras en tiendas locales.",
+            "Contanos qué necesitás — pedidos en MercadoLibre, compras en tiendas locales o un regalo para alguien de acá.",
         },
         {
           title: "Tu concierge local se encarga de todo",
@@ -220,9 +220,9 @@ export const translations: Record<Lang, LangConfig> = {
             "Compramos por vos en MercadoLibre, Fravega, Farmacity y cualquier tienda local",
         },
         {
-          title: "Experiencias",
+          title: "Regalos en Buenos Aires",
           description:
-            "Shows de tango, tours, entradas para eventos",
+            "Mandanos la idea desde afuera, lo compramos acá y lo espera",
         },
         {
           title: "Productos Locales",
@@ -278,7 +278,7 @@ export const translations: Record<Lang, LangConfig> = {
       cta: "Chateá por WhatsApp",
     },
     footer: {
-      tagline: "Entradas, MercadoLibre, tiendas locales — resuelto.",
+      tagline: "MercadoLibre, tiendas locales, regalos — resuelto.",
       linkLabels: [
         "Cómo funciona",
         "Servicios",
@@ -332,7 +332,7 @@ export const translations: Record<Lang, LangConfig> = {
         {
           title: "Mande mensagem no WhatsApp",
           description:
-            "Diga o que precisa — ingressos para eventos, pedidos no MercadoLibre ou compras em lojas locais.",
+            "Diga o que precisa — pedidos no MercadoLibre, compras em lojas locais ou um presente para alguém daqui.",
         },
         {
           title: "Seu concierge local cuida de tudo",
@@ -355,9 +355,9 @@ export const translations: Record<Lang, LangConfig> = {
             "Compramos pra você no MercadoLibre, Fravega, Farmacity e qualquer loja local",
         },
         {
-          title: "Experiências",
+          title: "Presentes em Buenos Aires",
           description:
-            "Shows de tango, tours, ingressos para eventos",
+            "Manda a ideia de fora, a gente compra aqui e fica esperando",
         },
         {
           title: "Produtos Locais",
@@ -413,7 +413,7 @@ export const translations: Record<Lang, LangConfig> = {
       cta: "Fale pelo WhatsApp",
     },
     footer: {
-      tagline: "Ingressos, MercadoLibre, lojas locais — resolvido.",
+      tagline: "MercadoLibre, lojas locais, presentes — resolvido.",
       linkLabels: ["Como funciona", "Serviços", "FAQ", "Quem somos", "Política de privacidade"],
       legal: "© 2026 Concierge. Todos os direitos reservados.",
     },
