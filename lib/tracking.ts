@@ -30,10 +30,13 @@ export const LEGACY_TRACKING_ORDERS: Record<string, LegacyTrackingOrder> = {
 // --- CRM-backed tracking -----------------------------------------------------------------
 
 // PURCHASE_CONFIRMED is a page-only step the CRM mirrors from PURCHASED (same date).
+// SHIPPED_TO_US → RECEIVED is the leg to us (store → Concierge); IN_DELIVERY is the leg to the
+// client. The CRM sends both of ours only when the order comes through us.
 export const TRACKING_STEP_KEYS = [
   "PAYMENT_RECEIVED",
   "PURCHASED",
   "PURCHASE_CONFIRMED",
+  "SHIPPED_TO_US",
   "RECEIVED",
   "IN_DELIVERY",
   "DELIVERED",
