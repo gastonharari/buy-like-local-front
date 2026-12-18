@@ -35,6 +35,21 @@ const FIXTURES = {
       step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
       step('PURCHASED', '2026-12-02T15:00:00Z'),
       step('PURCHASE_CONFIRMED', '2026-12-02T15:00:00Z'),
+      step('SHIPPED_TO_US', null),
+      step('RECEIVED', null),
+      step('IN_DELIVERY', null),
+      step('DELIVERED', null),
+    ],
+  },
+  // OTHER order the store is sending to us: the leg to Concierge is the current step.
+  '66666666-6666-4666-8666-666666666666': {
+    status: 'SHIPPED_TO_US', type: 'OTHER', language: 'es', items: [], delivery_address: null,
+    public_note: null, current: 'SHIPPED_TO_US', cancelled: false,
+    steps: [
+      step('PAYMENT_RECEIVED', '2026-12-01T15:00:00Z'),
+      step('PURCHASED', '2026-12-02T15:00:00Z'),
+      step('PURCHASE_CONFIRMED', '2026-12-02T15:00:00Z'),
+      step('SHIPPED_TO_US', '2026-12-03T15:00:00Z'),
       step('RECEIVED', null),
       step('IN_DELIVERY', null),
       step('DELIVERED', null),

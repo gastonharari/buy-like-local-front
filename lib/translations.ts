@@ -38,7 +38,13 @@ interface LangConfig {
     /** aria-label of the ES/EN/PT switcher. */
     languageLabel: string
     steps: Record<
-      "PAYMENT_RECEIVED" | "PURCHASED" | "PURCHASE_CONFIRMED" | "RECEIVED" | "IN_DELIVERY" | "DELIVERED",
+      | "PAYMENT_RECEIVED"
+      | "PURCHASED"
+      | "PURCHASE_CONFIRMED"
+      | "SHIPPED_TO_US"
+      | "RECEIVED"
+      | "IN_DELIVERY"
+      | "DELIVERED",
       string
     >
     questions: string
@@ -167,8 +173,9 @@ export const translations: Record<Lang, LangConfig> = {
         PAYMENT_RECEIVED: "Payment received",
         PURCHASED: "Purchased",
         PURCHASE_CONFIRMED: "Purchase confirmed",
+        SHIPPED_TO_US: "On its way to us",
         RECEIVED: "Received by us",
-        IN_DELIVERY: "On its way",
+        IN_DELIVERY: "Out for delivery",
         DELIVERED: "Delivered",
       },
       questions: "Questions about your order?",
@@ -302,8 +309,9 @@ export const translations: Record<Lang, LangConfig> = {
         PAYMENT_RECEIVED: "Pago recibido",
         PURCHASED: "Comprado",
         PURCHASE_CONFIRMED: "Compra confirmada",
+        SHIPPED_TO_US: "En camino a nosotros",
         RECEIVED: "Recibido por nosotros",
-        IN_DELIVERY: "En camino",
+        IN_DELIVERY: "En reparto",
         DELIVERED: "Entregado",
       },
       questions: "¿Dudas sobre tu pedido?",
@@ -431,8 +439,9 @@ export const translations: Record<Lang, LangConfig> = {
         PAYMENT_RECEIVED: "Pagamento recebido",
         PURCHASED: "Comprado",
         PURCHASE_CONFIRMED: "Compra confirmada",
+        SHIPPED_TO_US: "A caminho até nós",
         RECEIVED: "Recebido por nós",
-        IN_DELIVERY: "A caminho",
+        IN_DELIVERY: "Saiu para entrega",
         DELIVERED: "Entregue",
       },
       questions: "Dúvidas sobre o seu pedido?",
