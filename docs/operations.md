@@ -211,6 +211,14 @@ would turn a nudge into a block. Both are PR-only (`if: github.event_name == 'pu
 `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"` is set workflow-wide, ahead of GitHub's Node 20
 removal on 2026-09-16.
 
+Every action is also pinned to a major that ships Node 24 itself, so the flag is a no-op today. An
+action still on a Node 20 major shows up as a "Node.js 20 is deprecated" annotation on the run:
+bump it to its latest major. One pin is deliberate: `actions/ai-inference` stays on **v2** (v3
+drops the `max-completion-tokens` and `temperature` inputs the deploy-summary step passes). From
+`actions/checkout` v6 on, the persisted token lives in a credentials file under `$RUNNER_TEMP`
+instead of `.git/config`; `palmera-deploy`'s `git push` (a `run:` step on the host) keeps working.
+This is the action runtime only: the Node that builds the site is `setup-node`'s `node-version`.
+
 The `build` job checks out with `fetch-depth: 0` so the deploy-summary step can list the push's
 commits; it uses GitHub Models via the built-in `GITHUB_TOKEN` (free, no API key), which is why
 the workflow requests `models: read`.
