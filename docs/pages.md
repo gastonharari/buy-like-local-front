@@ -103,6 +103,13 @@ Every one of these is load-bearing, and most were bug fixes:
 - Page CTAs open it with `window.dispatchEvent(new CustomEvent("open-chat"))`, which also forces
   `revealed = true` so a CTA above the fold still works.
 - Iframe height: `min(540px, calc(100dvh - 210px))`, floor 300px.
+- **No `sandbox` on the iframe.** Without `allow-popups`, tapping a photo in the chat doesn't open it.
+
+**The chat itself is not in this repo.** The page inside the iframe is `frontend/app/chat/page.tsx` in
+`concierge-crm`: the composer, its two photo buttons (gallery and, on phones, camera) and every error
+message change there, and need no deploy here. The photo buttons are file inputs, so the
+`camera=()` of our `Permissions-Policy` doesn't block them; it would block a camera opened with
+`getUserMedia`. `e2e/chat-photo.spec.ts` checks that the widget lets a photo be picked and opened.
 
 **The iOS rule, generalised:** never leave a fixed-position overlay in the DOM while hidden. Use
 conditional rendering or `visibility: hidden`, and avoid `willChange: "transform"` on fixed
