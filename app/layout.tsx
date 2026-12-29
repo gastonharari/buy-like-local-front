@@ -204,8 +204,9 @@ export default function RootLayout({
           `}
         </Script>
 
-        <Suspense fallback={null}>{children}</Suspense>
+        {/* Before the page: on the guides it sticks from the top (components/cookie-banner.tsx). */}
         <CookieBanner />
+        <Suspense fallback={null}>{children}</Suspense>
         <ChatWidget />
         <AttributionCapture />
         <OpenAIPixel />

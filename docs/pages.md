@@ -76,7 +76,7 @@ disastrous.
 |---|---|
 | `chat-widget.tsx` | floating chat bubble → iframe to the CRM. See below. |
 | `guide/chat-button.tsx` | the guides' "No WhatsApp? Chat here" button: sets the page language, then opens the widget |
-| `cookie-banner.tsx` | consent; drives GA4 consent mode. See [operations.md](operations.md). |
+| `cookie-banner.tsx` | consent; drives GA4 consent mode ([operations.md](operations.md#consent-mode)). Where it sits: [below](#the-cookie-banner). |
 | `prevent-pull-to-refresh.tsx` | suppresses the mobile pull-to-refresh gesture |
 | `theme-provider.tsx` | present, but the site is always dark — no toggle is exposed |
 | `ads/AdSquare.tsx`, `ads/AdVertical.tsx` | ad-creative render targets, not part of the live page |
@@ -114,6 +114,23 @@ message change there, and need no deploy here. The photo buttons are file inputs
 **The iOS rule, generalised:** never leave a fixed-position overlay in the DOM while hidden. Use
 conditional rendering or `visibility: hidden`, and avoid `willChange: "transform"` on fixed
 elements.
+
+### The cookie banner
+
+`components/cookie-banner.tsx` is a bar at the bottom of the screen, except on **the guides below
+`md`**, where the ads land: there the big WhatsApp button ends at the bottom edge of the first screen,
+and a bottom bar covers it however thin it is. On those it is a one-row strip in the empty 48px
+between the header and the text. When the page scrolls, the strip rises with the header and stays at
+the top edge.
+
+- It depends on the guide's layout: the header's 65px (`h-16` plus the border) and the `py-12` of
+  `<main>` in `guide-page.tsx`. Change either and check the strip.
+- It has to be the first box in `<body>` (`app/layout.tsx`), or it doesn't stick.
+- With the chat open it stays behind the chat's backdrop, so a tap beside the panel closes the chat
+  instead of accepting the cookies.
+
+`e2e/cookie-consent.spec.ts` compares rectangles on three phone sizes. Don't check this with
+`elementFromPoint`: the banner lets clicks through, so it answers with the button that nobody can see.
 
 ## Guide pages and FAQ hubs
 
