@@ -169,9 +169,10 @@ FAQ adds one question to the pool, `where-shop-online`, which is not on the hubs
 **The gift guides** (`/en/send-a-gift-in-buenos-aires`, `/pt/presente-para-alguem-em-buenos-aires`,
 `/es/regalo-para-alguien-en-buenos-aires`, added 2026-12-15) are for someone **abroad** who wants to
 give something to a friend or family member **in Buenos Aires** (BRAND.md's "waiting for them"
-audience). Google's "Regalos de Navidad" ad groups land here, so the slugs are fixed. Christmas is an
-occasion, never a deadline: no "arrives by Christmas" and no dates; the page says timing is answered
-before paying (FAQ `timing`). The last section links to the online-shopping guide of the same language.
+audience). Google's and Meta's gift ads land here, so the slugs are fixed. They run all year: no season
+is named and no date promised; the page asks for the date the visitor has in mind and says timing is
+answered before paying (FAQ `timing`). `e2e/guides-i18n.spec.ts` checks it. The last section links to the
+online-shopping guide of the same language.
 
 **The Spanish pages** (`/es/*`, added on 2026-11-09 for the campaigns, which now run in EN, ES and PT)
 are for **Spanish-speaking foreigners in Argentina** — Uruguayans, Chileans, Colombians, Spaniards —

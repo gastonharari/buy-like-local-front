@@ -150,8 +150,8 @@ const pick = (pool: Record<string, FaqItem>, ids: readonly string[]): FaqItem[] 
 const UPDATED = "2026-11-09"
 /** The hubs lost the Mercado Pago question on this date (decision 10). */
 const FAQ_UPDATED = "2026-12-17"
-/** Gift guides, added for the Christmas Google Ads campaign ("Regalos de Navidad"). */
-const GIFTS_UPDATED = "2026-12-15"
+/** Gift guides: the Christmas section became one about any date on this day. */
+const GIFTS_UPDATED = "2026-12-29"
 
 const PAGES: GuideContent[] = [
   // ── Online shopping (for people who don't know MercadoLibre yet) ────────────────────────────
@@ -480,8 +480,8 @@ const PAGES: GuideContent[] = [
   },
 
   // ── Gifts for someone in Buenos Aires (people abroad buying for friends or family there) ────
-  // Christmas is an occasion, never a deadline: no "arrives by Christmas", no dates. Timing is
-  // answered case by case before paying (FAQ "timing").
+  // They run all year: no season named and no "arrives by". The visitor tells us the date, and timing
+  // is answered case by case before paying (FAQ "timing").
   {
     lang: "en",
     path: "/en/send-a-gift-in-buenos-aires",
@@ -522,9 +522,9 @@ const PAGES: GuideContent[] = [
         ],
       },
       {
-        title: "Christmas gifts",
+        title: "Birthdays and other dates",
         paragraphs: [
-          "Christmas is close, so tell us the date you have in mind. Before you pay, we tell you what we know about timing for that specific gift. We don't promise a date we can't control.",
+          "Tell us the date you have in mind. Before you pay, we tell you what we know about timing for that specific gift. We don't promise a date we can't control.",
         ],
       },
       {
@@ -578,9 +578,9 @@ const PAGES: GuideContent[] = [
         ],
       },
       {
-        title: "Presentes de Natal",
+        title: "Aniversários e outras datas",
         paragraphs: [
-          "O Natal está perto, então conta pra gente a data que você tem em mente. Antes de você pagar, a gente diz o que sabe sobre o prazo desse presente. Não prometemos uma data que não controlamos.",
+          "Conta pra gente a data que você tem em mente. Antes de você pagar, a gente diz o que sabe sobre o prazo desse presente. Não prometemos uma data que não controlamos.",
         ],
       },
       {
@@ -634,9 +634,9 @@ const PAGES: GuideContent[] = [
         ],
       },
       {
-        title: "Regalos de Navidad",
+        title: "Cumpleaños y otras fechas",
         paragraphs: [
-          "Falta poco para Navidad, así que contanos la fecha que tenés en mente. Antes de que pagues, te decimos lo que sabemos del plazo de ese regalo. No prometemos una fecha que no depende de nosotros.",
+          "Contanos la fecha que tenés en mente. Antes de que pagues, te decimos lo que sabemos del plazo de ese regalo. No prometemos una fecha que no depende de nosotros.",
         ],
       },
       {
