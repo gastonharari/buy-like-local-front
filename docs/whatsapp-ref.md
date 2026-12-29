@@ -22,6 +22,7 @@ umbrella workspace (not in this repo). **Neither side changes it alone.**
 | `utm_source=chatgpt_ads` | `CA` | fixed |
 | `utm_source=chatgpt.com` (ChatGPT adds it to organic links) | `CO` | fixed |
 | `utm_source=instagram` | `IG` | fixed |
+| `utm_source=meta` (Meta ads that link to a page) | `ME` | fixed; the CRM reads it as the `META` channel. Which ad it was is in the tap's `utm_content`, [below](#site-taps--attribution-without-a-ref) |
 | `utm_source=creator&utm_campaign=juan_pérez` | `CR-JUANPEREZ` | `utm_campaign` upper-cased, accents removed, `A-Z0-9` only, max 20 chars |
 | anything else, or nothing | no ref | the sentence alone |
 
@@ -136,7 +137,7 @@ ChatGPT Ads pixel — see [operations.md](operations.md#ad-tags) — and logs th
 
 - `e2e/wa-ref.spec.ts` — hermetic: answers `/api/clicks` with `page.route`, so it needs neither the
   CRM nor env vars. Covers the code, the CRM-down fallback and retry, same/different click ids,
-  `CO`/`IG`/`CR-NAME`, persistence across navigation, the landing's buttons, and the pure rules
+  `CO`/`IG`/`ME`/`CR-NAME`, persistence across navigation, the landing's buttons, and the pure rules
   (including that the CRM's regex parses every ref we produce).
 - Against a real proxy: run any mock that implements the contract's leg B, then
   `CRM_API_URL=http://127.0.0.1:<port> INTERNAL_API_TOKEN=test npx next dev -p <port>` and open a
