@@ -29,6 +29,9 @@ umbrella workspace (not in this repo). **Neither side changes it alone.**
 Meta click-to-WhatsApp ads (`MB`, `ME`, `MC`) don't go through the site: their ref is in the ad's
 own pre-filled message.
 
+The web chat has no pre-filled message, so it carries no ref: it gets the visit's `utm_*` in its
+address instead ([pages.md](pages.md#the-chat-widget)).
+
 ## How it works
 
 ```

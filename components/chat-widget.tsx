@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { ExternalLink, MessageCircle, X } from "lucide-react"
 import type { Lang } from "@/lib/translations"
 import { trackEvent } from "@/lib/analytics"
+import { chatUrlForVisit, readVisit } from "@/lib/site-tap"
 
 const CHAT_URL = process.env.NEXT_PUBLIC_CHAT_URL ?? "https://concierge-crm.vercel.app/chat"
 
@@ -50,10 +51,14 @@ export function ChatWidget() {
   const [unread, setUnread] = useState(false)
   const [lang, setLang] = useState<Lang>("en")
   const [revealed, setRevealed] = useState(false)
+  const [chatUrl, setChatUrl] = useState<string | null>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
 
   useEffect(() => {
     setLang(detectLang())
+    // The visit is in localStorage, so the address (with the ad's utm_*) is only known here. Set once:
+    // a new src reloads the conversation.
+    setChatUrl(chatUrlForVisit(CHAT_URL, readVisit()))
   }, [])
 
   useEffect(() => {
@@ -159,7 +164,7 @@ export function ChatWidget() {
             <span className="text-sm font-semibold" style={{ color: "#F5EFE6" }}>Concierge</span>
           </div>
           <a
-            href={CHAT_URL}
+            href={chatUrl ?? CHAT_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={i18n.openInTab}
@@ -175,15 +180,17 @@ export function ChatWidget() {
         </div>
 
         {/* iframe — height: viewport minus button area (96px) minus toolbar (42px) minus top margin (24px), capped at 560px */}
-        <iframe
-          ref={iframeRef}
-          src={CHAT_URL}
-          className="w-full border-none block"
-          style={{ height: "min(540px, calc(100dvh - 210px))", minHeight: "300px" }}
-          allow="clipboard-write"
-          title="Concierge Chat"
-          onLoad={() => iframeRef.current?.contentWindow?.postMessage({ type: "set-lang", lang }, "*")}
-        />
+        {chatUrl && (
+          <iframe
+            ref={iframeRef}
+            src={chatUrl}
+            className="w-full border-none block"
+            style={{ height: "min(540px, calc(100dvh - 210px))", minHeight: "300px" }}
+            allow="clipboard-write"
+            title="Concierge Chat"
+            onLoad={() => iframeRef.current?.contentWindow?.postMessage({ type: "set-lang", lang }, "*")}
+          />
+        )}
       </div>
 
       {/* Floating button + label — hidden until user scrolls past hero */}

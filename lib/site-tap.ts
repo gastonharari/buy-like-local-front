@@ -132,6 +132,27 @@ export function siteTapPayload(opts: {
   return body
 }
 
+/**
+ * The web chat's address with the visit's utm_* and nothing else (no click ids, no landing page): the
+ * CRM's /chat saves them on the conversation. Without utm_* it is `base`, untouched.
+ */
+export function chatUrlForVisit(base: string, visit: StoredVisit | null): string {
+  let url: URL
+  try {
+    url = new URL(base)
+  } catch {
+    return base
+  }
+  let tagged = false
+  for (const k of UTM_KEYS) {
+    const v = visit?.[k]
+    if (!v) continue
+    url.searchParams.set(k, v)
+    tagged = true
+  }
+  return tagged ? url.toString() : base
+}
+
 // ─── Browser side ────────────────────────────────────────────────────────────────────────────────
 
 export function readVisit(now = Date.now()): StoredVisit | null {

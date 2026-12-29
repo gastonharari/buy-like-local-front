@@ -100,6 +100,14 @@ Every one of these is load-bearing, and most were bug fixes:
 - **Body scroll lock** — `document.body.style.overflow = "hidden"` while open, restored on close.
 - **Language sync** — the iframe gets `postMessage({type:"set-lang", lang})` on load and on every
   language change. It's on a different origin, so it cannot read this site's `localStorage`.
+- **The ad travels in the address.** For the same reason, the iframe's `src` and the "Open in new
+  tab" link carry the five `utm_*` of the stored visit (`chatUrlForVisit` in `lib/site-tap.ts`), and
+  nothing else: no `fbclid`, no `gclid`, no landing page. The CRM saves them on the conversation. A
+  visit without `utm_*` gets the bare address.
+- **The `src` is set once, after mounting.** The visit is in `localStorage`, so the server can't
+  render it, and changing it later reloads the conversation. That is why the iframe isn't in the
+  server's HTML, and why `<AttributionCapture />` goes before `<ChatWidget />` in `app/layout.tsx`: it
+  stores the visit that the widget reads.
 - Page CTAs open it with `window.dispatchEvent(new CustomEvent("open-chat"))`, which also forces
   `revealed = true` so a CTA above the fold still works.
 - Iframe height: `min(540px, calc(100dvh - 210px))`, floor 300px.
@@ -225,7 +233,7 @@ the header was 411px wide and mobile browsers zoomed the whole page out. When ch
 landing's "No WhatsApp? Chat here"). It sends the page's language to the widget (`lang-change`)
 before `open-chat`, since a guide's language comes from its URL, not `localStorage`. GA4 event
 `chat_open` with `location` `guide_hero` / `guide_final_cta`. `e2e/guide-chat.spec.ts` checks both
-buttons and that the panel opens on every guide.
+buttons, that the panel opens on every guide, and the chat's address.
 
 **Adding a page**: add a `GuideContent` to `lib/content/guides.ts` in every language, all with the
 same `topic`, create the three-line route files, and add the paths to
