@@ -204,10 +204,12 @@ export default function RootLayout({
           `}
         </Script>
 
-        <Suspense fallback={null}>{children}</Suspense>
+        {/* Before the page: on the guides it sticks from the top (components/cookie-banner.tsx). */}
         <CookieBanner />
-        <ChatWidget />
+        <Suspense fallback={null}>{children}</Suspense>
+        {/* Before the chat, which reads the visit this one stores (effects run in this order). */}
         <AttributionCapture />
+        <ChatWidget />
         <OpenAIPixel />
         <Analytics />
         <SpeedInsights />

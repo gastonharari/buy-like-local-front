@@ -76,7 +76,7 @@ disastrous.
 |---|---|
 | `chat-widget.tsx` | floating chat bubble → iframe to the CRM. See below. |
 | `guide/chat-button.tsx` | the guides' "No WhatsApp? Chat here" button: sets the page language, then opens the widget |
-| `cookie-banner.tsx` | consent; drives GA4 consent mode. See [operations.md](operations.md). |
+| `cookie-banner.tsx` | consent; drives GA4 consent mode ([operations.md](operations.md#consent-mode)). Where it sits: [below](#the-cookie-banner). |
 | `prevent-pull-to-refresh.tsx` | suppresses the mobile pull-to-refresh gesture |
 | `theme-provider.tsx` | present, but the site is always dark — no toggle is exposed |
 | `ads/AdSquare.tsx`, `ads/AdVertical.tsx` | ad-creative render targets, not part of the live page |
@@ -100,6 +100,14 @@ Every one of these is load-bearing, and most were bug fixes:
 - **Body scroll lock** — `document.body.style.overflow = "hidden"` while open, restored on close.
 - **Language sync** — the iframe gets `postMessage({type:"set-lang", lang})` on load and on every
   language change. It's on a different origin, so it cannot read this site's `localStorage`.
+- **The ad travels in the address.** For the same reason, the iframe's `src` and the "Open in new
+  tab" link carry the five `utm_*` of the stored visit (`chatUrlForVisit` in `lib/site-tap.ts`), and
+  nothing else: no `fbclid`, no `gclid`, no landing page. The CRM saves them on the conversation. A
+  visit without `utm_*` gets the bare address.
+- **The `src` is set once, after mounting.** The visit is in `localStorage`, so the server can't
+  render it, and changing it later reloads the conversation. That is why the iframe isn't in the
+  server's HTML, and why `<AttributionCapture />` goes before `<ChatWidget />` in `app/layout.tsx`: it
+  stores the visit that the widget reads.
 - Page CTAs open it with `window.dispatchEvent(new CustomEvent("open-chat"))`, which also forces
   `revealed = true` so a CTA above the fold still works.
 - Iframe height: `min(540px, calc(100dvh - 210px))`, floor 300px.
@@ -114,6 +122,23 @@ message change there, and need no deploy here. The photo buttons are file inputs
 **The iOS rule, generalised:** never leave a fixed-position overlay in the DOM while hidden. Use
 conditional rendering or `visibility: hidden`, and avoid `willChange: "transform"` on fixed
 elements.
+
+### The cookie banner
+
+`components/cookie-banner.tsx` is a bar at the bottom of the screen, except on **the guides below
+`md`**, where the ads land: there the big WhatsApp button ends at the bottom edge of the first screen,
+and a bottom bar covers it however thin it is. On those it is a one-row strip in the empty 48px
+between the header and the text. When the page scrolls, the strip rises with the header and stays at
+the top edge.
+
+- It depends on the guide's layout: the header's 65px (`h-16` plus the border) and the `py-12` of
+  `<main>` in `guide-page.tsx`. Change either and check the strip.
+- It has to be the first box in `<body>` (`app/layout.tsx`), or it doesn't stick.
+- With the chat open it stays behind the chat's backdrop, so a tap beside the panel closes the chat
+  instead of accepting the cookies.
+
+`e2e/cookie-consent.spec.ts` compares rectangles on three phone sizes. Don't check this with
+`elementFromPoint`: the banner lets clicks through, so it answers with the button that nobody can see.
 
 ## Guide pages and FAQ hubs
 
@@ -152,9 +177,10 @@ FAQ adds one question to the pool, `where-shop-online`, which is not on the hubs
 **The gift guides** (`/en/send-a-gift-in-buenos-aires`, `/pt/presente-para-alguem-em-buenos-aires`,
 `/es/regalo-para-alguien-en-buenos-aires`, added 2026-12-15) are for someone **abroad** who wants to
 give something to a friend or family member **in Buenos Aires** (BRAND.md's "waiting for them"
-audience). Google's "Regalos de Navidad" ad groups land here, so the slugs are fixed. Christmas is an
-occasion, never a deadline: no "arrives by Christmas" and no dates; the page says timing is answered
-before paying (FAQ `timing`). The last section links to the online-shopping guide of the same language.
+audience). Google's and Meta's gift ads land here, so the slugs are fixed. They run all year: no season
+is named and no date promised; the page asks for the date the visitor has in mind and says timing is
+answered before paying (FAQ `timing`). `e2e/guides-i18n.spec.ts` checks it. The last section links to the
+online-shopping guide of the same language.
 
 **The Spanish pages** (`/es/*`, added on 2026-11-09 for the campaigns, which now run in EN, ES and PT)
 are for **Spanish-speaking foreigners in Argentina** — Uruguayans, Chileans, Colombians, Spaniards —
@@ -207,7 +233,7 @@ the header was 411px wide and mobile browsers zoomed the whole page out. When ch
 landing's "No WhatsApp? Chat here"). It sends the page's language to the widget (`lang-change`)
 before `open-chat`, since a guide's language comes from its URL, not `localStorage`. GA4 event
 `chat_open` with `location` `guide_hero` / `guide_final_cta`. `e2e/guide-chat.spec.ts` checks both
-buttons and that the panel opens on every guide.
+buttons, that the panel opens on every guide, and the chat's address.
 
 **Adding a page**: add a `GuideContent` to `lib/content/guides.ts` in every language, all with the
 same `topic`, create the three-line route files, and add the paths to

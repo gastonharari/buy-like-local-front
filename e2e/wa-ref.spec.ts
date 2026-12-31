@@ -191,7 +191,7 @@ const SHOPPING = [
   ['/en/online-shopping-in-argentina', 'Hi! I want to buy something online in Argentina'],
   ['/pt/compras-online-na-argentina', 'Oi! Quero comprar algo online na Argentina'],
   ['/es/compras-online-en-argentina', '¡Hola! Quiero comprar algo online en Argentina'],
-  // Gift guides: the "Regalos de Navidad" campaign lands here.
+  // Gift guides: Google's gift campaigns land here.
   ['/en/send-a-gift-in-buenos-aires', 'Hi! I want to send a gift to someone in Buenos Aires'],
   ['/pt/presente-para-alguem-em-buenos-aires', 'Oi! Quero mandar um presente para alguém em Buenos Aires'],
   ['/es/regalo-para-alguien-en-buenos-aires', '¡Hola! Quiero mandarle un regalo a alguien en Buenos Aires'],
@@ -214,12 +214,35 @@ for (const [path, sentence] of SHOPPING) {
   });
 }
 
+// Meta ads that link to the site: utm_source=meta, one utm_content per ad, and the fbclid Meta adds.
+// No POST: the fbclid travels with the tap (e2e/site-tap.spec.ts), and the ref is a fixed "ME".
+const META_ADS = [
+  ['/en/send-a-gift-in-buenos-aires', 'gift_ad', 'Hi! I want to send a gift to someone in Buenos Aires'],
+  ['/en/online-shopping-in-argentina', 'travel_ad', 'Hi! I want to buy something online in Argentina'],
+] as const;
+
+for (const [path, ad, sentence] of META_ADS) {
+  test(`${path}: a Meta ad ends the message in "(ref ME)"`, async ({ page }) => {
+    const mock = await mockClicks(page, ok('GS-ZZZZ'));
+    await page.goto(
+      `${path}?utm_source=meta&utm_medium=paid_social&utm_campaign=e2e_campaign&utm_content=${ad}&fbclid=IwAR-e2e`,
+    );
+    await expect.poll(() => waText(heroWa(page))).toBe(`${sentence} (ref ME)`);
+    for (const link of await page.locator('a[href^="https://wa.me/"]').all()) {
+      expect(await waText(link)).toBe(`${sentence} (ref ME)`);
+    }
+    expect(mock.bodies).toHaveLength(0);
+  });
+}
+
 test('ref rules (pure functions)', () => {
   expect(refForSource('google')).toBe('GS');
   expect(refForSource(' Google ')).toBe('GS');
   expect(refForSource('chatgpt_ads')).toBe('CA');
   expect(refForSource('chatgpt.com')).toBe('CO');
   expect(refForSource('instagram')).toBe('IG');
+  expect(refForSource('meta')).toBe('ME');
+  expect(refForSource(' Meta ')).toBe('ME');
   expect(refForSource('creator', 'juan_pérez')).toBe('CR-JUANPEREZ');
   expect(refForSource('creator', '')).toBe('CR');
   expect(refForSource('facebook')).toBeNull();
@@ -240,7 +263,7 @@ test('ref rules (pure functions)', () => {
 
   // The CRM's parser (contract §7) reads every ref we can produce.
   const crm = /\(ref\s+([a-z]{2})(?:-([a-z0-9]+))?\)/i;
-  for (const ref of ['GS-7K2Q', 'GS', 'CA', 'CO', 'IG', 'CR-JUANPEREZ']) {
+  for (const ref of ['GS-7K2Q', 'GS', 'CA', 'CO', 'IG', 'ME', 'CR-JUANPEREZ']) {
     expect(`Hi! (ref ${ref})`.match(crm)?.slice(1).filter(Boolean).join('-').toUpperCase()).toBe(ref);
   }
   // Also after a Spanish sentence with "¡" and accents, as the ES pages send it.

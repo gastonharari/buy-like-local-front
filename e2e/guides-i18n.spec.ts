@@ -134,3 +134,21 @@ for (const guide of PAGES.filter((p) => p.topic === 'online-shopping')) {
     await expect(lastBodySection.locator(`a[href="${ml.path}"]`)).toBeVisible();
   });
 }
+
+// The gift guides were written for the Christmas campaign and stay up all year: they ask for the
+// date the visitor has in mind, say that timing is answered before paying, and promise no date.
+const GIFT_DATES = {
+  en: { title: 'Birthdays and other dates', says: ['the date you have in mind', 'Before you pay', "We don't promise a date"] },
+  pt: { title: 'Aniversários e outras datas', says: ['a data que você tem em mente', 'Antes de você pagar', 'Não prometemos uma data'] },
+  es: { title: 'Cumpleaños y otras fechas', says: ['la fecha que tenés en mente', 'Antes de que pagues', 'No prometemos una fecha'] },
+};
+
+for (const guide of PAGES.filter((p) => p.topic === 'gifts')) {
+  test(`${guide.path}: asks for the date in mind, promises none and doesn't mention Christmas`, async ({ page }) => {
+    await page.goto(guide.path);
+    const { title, says } = GIFT_DATES[guide.lang];
+    const section = page.locator('main section', { has: page.getByRole('heading', { level: 2, name: title, exact: true }) });
+    for (const text of says) await expect(section).toContainText(text);
+    await expect(page.locator('body')).not.toContainText(/christmas|navidad|natal\b/i);
+  });
+}

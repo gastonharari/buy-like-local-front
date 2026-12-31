@@ -21,7 +21,7 @@ configuration.
 |---|---|---|---|
 | `CRM_API_URL` | server | **yes, for referrals and order tracking** | CRM API Gateway base URL; also used by `/api/clicks` and `/track/[id]`. **No trailing slash.** |
 | `INTERNAL_API_TOKEN` | server | **yes, for referrals and order tracking** | shared secret; must equal SSM `/buy-like-local-prod/INTERNAL_API_TOKEN`; also used by `/api/clicks` and `/track/[id]` |
-| `NEXT_PUBLIC_CHAT_URL` | client | no | chat iframe URL; falls back to `https://concierge-crm.vercel.app/chat` |
+| `NEXT_PUBLIC_CHAT_URL` | client | no | chat iframe URL, absolute (the visit's `utm_*` are added to it); falls back to `https://concierge-crm.vercel.app/chat` |
 | `KV_REST_API_URL` | server | no | injected by Vercel when the KV integration is connected |
 | `KV_REST_API_TOKEN` | server | no | same |
 | `NEXT_PUBLIC_GOOGLE_ADS_ID` | client | no | Google Ads tag, `AW-123456789` (Google Ads → Goals → Conversions → the action → Tag setup). Configured on the existing gtag.js. |

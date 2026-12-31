@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { cookieValue, fbcFromFbclid, siteTapPayload, visitFromLanding } from '../lib/site-tap';
+import { chatUrlForVisit, cookieValue, fbcFromFbclid, siteTapPayload, visitFromLanding } from '../lib/site-tap';
 
 // Site taps (docs/whatsapp-ref.md, "Site taps"): every WhatsApp button fires the Pixel's Contact
 // with an eventID and beacons the same id, the cookies and the visit to /api/wa-tap → the CRM.
@@ -93,5 +93,24 @@ test.describe('pure rules', () => {
     expect(siteTapPayload({ id: 'x', visit, cookies: '' }).fbc).toBe(`fb.1.${now}.F`);
     const bare = siteTapPayload({ id: 'x', visit: null, cookies: '' });
     expect(bare).toEqual({ id: 'x' });
+  });
+
+  test("the chat's address gets the visit's utm_* only, and stays as it was without them", () => {
+    const chat = 'https://crm.test/chat';
+    const visit = {
+      landing_url: '/en/faq?utm_source=meta&gclid=G',
+      referrer: 'https://l.instagram.com/',
+      fbclid: 'F',
+      fbclid_at: now,
+      expires_at: now + 1,
+    };
+    expect(chatUrlForVisit(chat, null)).toBe(chat);
+    expect(chatUrlForVisit(chat, visit)).toBe(chat);
+    expect(chatUrlForVisit(chat, { ...visit, utm_source: 'meta', utm_content: 'a&b c' })).toBe(
+      `${chat}?utm_source=meta&utm_content=a%26b+c`,
+    );
+    // NEXT_PUBLIC_CHAT_URL may carry its own query; a value that isn't a URL is left alone.
+    expect(chatUrlForVisit(`${chat}?v=2`, { ...visit, utm_source: 'meta' })).toBe(`${chat}?v=2&utm_source=meta`);
+    expect(chatUrlForVisit('/chat', { ...visit, utm_source: 'meta' })).toBe('/chat');
   });
 });

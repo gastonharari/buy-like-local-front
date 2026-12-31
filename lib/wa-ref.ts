@@ -81,6 +81,8 @@ export function refForSource(
       return "CO"
     case "instagram":
       return "IG"
+    case "meta":
+      return "ME"
     case "creator": {
       const name = creatorName(campaign)
       return name ? `CR-${name}` : "CR"
